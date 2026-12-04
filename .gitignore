@@ -1,0 +1,22 @@
+# Cấu hình agent cục bộ (gồm nội dung bộ mẫu private, không công khai)
+.claude/
+
+# Ba repo mã nguồn riêng, mỗi repo có git riêng
+KhanhHoa-Marine-DBSCAN-Backend/
+KhanhHoa-Marine-DBSCAN-Frontend/
+KhanhHoa-Marine-DBSCAN-INfra/
+
+# Bí mật và tệp tạm
+.env
+.env.*
+!.env.example
+tmp/
+downloads/
+*.log
+
+# Hệ điều hành, editor, Python
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+.venv/

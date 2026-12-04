@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design preview - Hệ thống phân cụm vùng biển</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* ===== Token (đồng bộ với DESIGN.md mục 9) ===== */
+:root {
+  --color-primary: #0E7490; --color-primary-hover: #155E75; --color-primary-active: #164E63;
+  --color-primary-subtle: #E6F6F9; --color-primary-on-subtle: #155E75; --color-focus-ring: #0891B2;
+  --color-secondary: #E9EBF0; --color-secondary-hover: #C5C9D4;
+  --color-accent: #FFC800; --color-accent-cyan: #AFFAFF; --color-map-active: #0278FF;
+  --color-success: #2F7D32; --color-success-subtle: #E8F5E9;
+  --color-warning: #F89406; --color-warning-text: #B45309; --color-warning-subtle: #FFF4E0;
+  --color-danger: #BD362F; --color-danger-hover: #9F2C26; --color-danger-text: #B50500; --color-danger-subtle: #FDECEA;
+  --color-canvas: #FFFFFF; --color-surface: #FAFAFA; --color-surface-muted: #F1F4FC; --color-surface-sunken: #E9EBF0; --color-surface-hover: #F8F9FA;
+  --color-overlay: rgba(17,17,17,.5); --color-scrim-tag: rgba(0,0,0,.6);
+  --color-map-bg: #13131F; --color-map-surface: #27273F; --color-map-card: #0B0B16;
+  --color-text: #111111; --color-text-strong: #000000; --color-text-secondary: #333333; --color-text-muted: #5D6885;
+  --color-text-subtle: #8A92A8; --color-text-inverse: #FFFFFF; --color-text-link: #0E7490;
+  --color-border: #CED4DA; --color-border-subtle: #E9EBF0; --color-border-strong: #999999; --color-border-focus: #0E7490;
+  --font-sans: "Be Vietnam Pro", Lato, "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --space-0-5: 2px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --radius-none: 0; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.12); --shadow-md: 0 10px 8px rgba(0,0,0,.2); --shadow-lg: 10px 10px 15px rgba(0,0,0,.2); --shadow-text-map: 0 0 5px rgba(0,0,0,.7);
+  --duration-fast: 100ms; --duration-base: 150ms;
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-text); font: 400 16px/1.3 var(--font-sans); }
+a { color: var(--color-text-link); }
+code { font-family: var(--font-mono); font-size: 13px; line-height: 20px; background: var(--color-surface-muted); padding: 1px 5px; border-radius: var(--radius-sm); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-5); }
+.topbar { background: var(--color-primary-hover); color: var(--color-text-inverse); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.topbar b { font-weight: 700; }
+.topbar nav { display: flex; gap: var(--space-5); font-size: 14px; opacity: .9; }
+.hero { background: var(--color-surface-sunken); padding: var(--space-10) 0 var(--space-8); }
+.hero h1 { margin: 0 0 var(--space-2); }
+.hero p { margin: 0; color: var(--color-text-muted); max-width: 720px; line-height: 1.5; }
+.toc { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+section { padding: var(--space-10) 0 var(--space-4); border-bottom: 1px solid var(--color-border-subtle); }
+.overline { font-size: 14px; font-weight: 700; line-height: 18px; letter-spacing: .4px; text-transform: uppercase; color: var(--color-primary); margin: 0 0 var(--space-1); }
+h2.sec { font-size: 26px; line-height: 34px; font-weight: 400; margin: 0 0 var(--space-5); }
+h3.sub { font-size: 20px; line-height: 26px; font-weight: 700; margin: var(--space-8) 0 var(--space-4); }
+.note { font-size: 12.8px; line-height: 16.6px; color: var(--color-text-muted); margin-top: var(--space-2); }
+.est { display: inline-block; font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .5px; padding: 1px 6px; border-radius: var(--radius-full); background: var(--color-warning-subtle); color: var(--color-warning-text); vertical-align: middle; margin-left: 6px; }
+.grid { display: grid; gap: var(--space-4); }
+
+/* ===== Swatches ===== */
+.swatches { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.sw { border: 1px solid var(--color-border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+.sw .chip { height: 64px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px 8px; font-size: 10px; font-weight: 700; }
+.sw .meta { padding: var(--space-2) var(--space-3); }
+.sw .name { font-size: 12.8px; font-weight: 600; font-family: var(--font-mono); }
+.sw .hex { font-size: 12.8px; color: var(--color-text-muted); font-family: var(--font-mono); }
+
+/* ===== Type scale ===== */
+.type-row { display: grid; grid-template-columns: 180px 1fr; gap: var(--space-4); align-items: baseline; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
+.type-row .tk { font-family: var(--font-mono); font-size: 12.8px; color: var(--color-text-muted); }
+.t-h1 { font-size: 48px; line-height: 62px; font-weight: 400; }
+.t-h2 { font-size: 26px; line-height: 34px; font-weight: 400; }
+.t-h3 { font-size: 20px; line-height: 26px; font-weight: 700; }
+.t-h4 { font-size: 16px; line-height: 21px; font-weight: 700; }
+.t-body { font-size: 16px; line-height: 21px; }
+.t-body-long { font-size: 16px; line-height: 24px; max-width: 640px; }
+.t-label { font-size: 14px; line-height: 22px; font-weight: 500; }
+.t-button { font-size: 14px; line-height: 14px; font-weight: 600; }
+.t-small { font-size: 12.8px; line-height: 16.6px; }
+.t-overline { font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; }
+.t-caption { font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .5px; }
+.t-code { font-family: var(--font-mono); font-size: 13px; line-height: 20px; }
+@media (max-width: 767px) { .t-h1 { font-size: 34px; line-height: 44px; } .type-row { grid-template-columns: 1fr; gap: var(--space-1); } }
+
+/* ===== Spacing / radius / shadow ===== */
+.space-row { display: flex; align-items: center; gap: var(--space-4); padding: 6px 0; font-family: var(--font-mono); font-size: 12.8px; }
+.space-row .lbl { width: 140px; color: var(--color-text-muted); }
+.space-row .bar { height: 12px; background: var(--color-primary); border-radius: 2px; }
+.boxes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.box { height: 96px; background: var(--color-surface); border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12.8px; font-family: var(--font-mono); color: var(--color-text-secondary); }
+.shadows .box { border: none; background: var(--color-canvas); border-radius: var(--radius-sm); }
+.shadows { padding: var(--space-6); background: var(--color-surface-muted); border-radius: var(--radius-sm); }
+
+/* ===== Buttons ===== */
+.btn { font: 600 14px/14px var(--font-sans); height: 36px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); text-decoration: none; white-space: nowrap; transition: background-color var(--duration-base), color var(--duration-base); }
+.scroll-x { overflow-x: auto; }
+@media (max-width: 767px) { .modal-stage { height: 360px; } }
+.btn:focus-visible, .btn.is-focus { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.btn-primary { background: var(--color-primary); color: var(--color-text-inverse); }
+.btn-primary:hover, .btn-primary.is-hover { background: var(--color-primary-hover); }
+.btn-primary:active { background: var(--color-primary-active); }
+.btn-secondary { background: var(--color-secondary); color: var(--color-text-strong); }
+.btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-secondary-hover); }
+.btn-ghost { background: transparent; color: var(--color-primary); }
+.btn-ghost:hover, .btn-ghost.is-hover { background: var(--color-primary-subtle); }
+.btn-danger { background: var(--color-danger); color: var(--color-text-inverse); }
+.btn-danger:hover, .btn-danger.is-hover { background: var(--color-danger-hover); }
+.btn-compact { height: 26px; padding: 0 9px; font-size: 12.8px; font-weight: 400; }
+.btn-icon { width: 36px; padding: 0; justify-content: center; }
+.btn:disabled { cursor: not-allowed; }
+.btn-primary:disabled, .btn-danger:disabled { opacity: .4; }
+.btn-secondary:disabled, .btn-ghost:disabled { background: var(--color-surface-muted); color: var(--color-text-subtle); }
+.state-table { width: 100%; border-collapse: collapse; }
+.state-table th { text-align: left; font-size: 12.8px; font-weight: 600; color: var(--color-text-muted); padding: 0 var(--space-3) var(--space-2) 0; }
+.state-table td { padding: var(--space-2) var(--space-3) var(--space-2) 0; }
+
+/* ===== Inputs ===== */
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 240px; }
+.field label { font-size: 14px; line-height: 22px; font-weight: 500; }
+.input { height: 36px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-text); font: 400 14px/34px var(--font-sans); transition: border-color var(--duration-fast); width: 100%; }
+.input::placeholder { color: var(--color-text-subtle); }
+.input:focus, .input.is-focus { outline: none; border-color: var(--color-border-focus); }
+.input.is-error { border-color: var(--color-danger-text); }
+.input:disabled { background: var(--color-surface-muted); color: var(--color-text-subtle); cursor: not-allowed; }
+.with-icon { position: relative; }
+.with-icon .input { padding-left: 34px; }
+.with-icon svg { position: absolute; left: 11px; top: 10px; color: var(--color-text-subtle); }
+.err-msg { font-size: 12.8px; line-height: 16.6px; color: var(--color-danger-text); }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-5); }
+.dropdown { margin-top: var(--space-1); background: var(--color-canvas); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm), 0 0 0 1px var(--color-border-subtle); padding: var(--space-1); }
+.dropdown div { font-size: 14px; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; }
+.dropdown div:hover, .dropdown div.is-hover { background: var(--color-surface-hover); }
+.dropdown div[aria-selected="true"] { color: var(--color-primary); font-weight: 600; }
+
+/* ===== Cards ===== */
+.cards { grid-template-columns: repeat(auto-fill, minmax(240px, 260px)); gap: var(--space-2) var(--space-4); }
+.card { text-decoration: none; color: inherit; display: block; border-radius: var(--radius-none); }
+.card:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.card .thumb { height: 160px; position: relative; }
+.thumb.a { background: linear-gradient(160deg, #164E63 0%, #0E7490 35%, #2bb3a3 60%, #f2c94c 85%, #f2994a 100%); }
+.thumb.b { background: linear-gradient(200deg, #0b1d3a 0%, #1d4e89 40%, #3aa0c8 70%, #b9e3f0 100%); }
+.thumb.c { background: radial-gradient(circle at 30% 40%, #f2994a 0 18%, transparent 19%), radial-gradient(circle at 70% 60%, #2bb3a3 0 22%, transparent 23%), linear-gradient(135deg, #0E7490, #164E63); }
+.tag-img { position: absolute; top: 0; left: 0; display: flex; gap: 2px; }
+.tag-img span { background: var(--color-scrim-tag); color: var(--color-text-inverse); font-size: 12.8px; line-height: 16.6px; padding: 2px 6px; }
+.card .title { font-size: 16px; line-height: 21px; font-weight: 700; color: var(--color-text-secondary); margin: var(--space-2) 0 var(--space-1); }
+.card .meta { font-size: 12.8px; line-height: 16.6px; color: var(--color-text-muted); transition: color var(--duration-base); }
+.card .meta.id { color: var(--color-text-subtle); letter-spacing: -.2px; }
+.card:hover .meta { color: var(--color-text-secondary); }
+
+/* ===== Badges / tabs / table ===== */
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.badge { font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .5px; padding: 2px 8px; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 5px; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.b-info { background: var(--color-primary-subtle); color: var(--color-primary-on-subtle); }
+.b-success { background: var(--color-success-subtle); color: var(--color-success); }
+.b-warning { background: var(--color-warning-subtle); color: var(--color-warning-text); }
+.b-danger { background: var(--color-danger-subtle); color: var(--color-danger-text); }
+.b-neutral { background: var(--color-surface-sunken); color: var(--color-text-secondary); }
+.tabs { display: flex; gap: 0; }
+.tab { padding: 8px 14px; font-size: 16px; border: 1px solid var(--color-border-subtle); background: var(--color-canvas); color: var(--color-text-strong); cursor: pointer; font-family: var(--font-sans); min-width: 160px; text-align: left; }
+.tab + .tab { border-left: none; }
+.tab:hover { background: var(--color-secondary); }
+.tab[aria-selected="true"] { background: var(--color-secondary); border-color: var(--color-secondary); }
+.tab:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; position: relative; }
+table.data { border-collapse: collapse; width: 100%; max-width: 760px; font-size: 14px; }
+table.data th { background: var(--color-surface-sunken); font-weight: 700; text-align: left; padding: 8px 12px; }
+table.data td { padding: 8px 12px; border-bottom: 1px solid var(--color-border-subtle); }
+table.data th.num, table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data tbody tr:nth-child(even) { background: var(--color-surface-muted); }
+table.data tbody tr:hover { background: var(--color-primary-subtle); }
+table.data .best { color: var(--color-primary); font-weight: 700; }
+
+/* ===== Modal / toast ===== */
+.modal-stage { position: relative; height: 320px; background: var(--color-surface-muted); border-radius: var(--radius-sm); overflow: hidden; }
+.modal-stage::before { content: ""; position: absolute; inset: 0; background: var(--color-overlay); }
+.modal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 92%); background: var(--color-canvas); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: var(--space-5); }
+.modal h3 { margin: 0 0 var(--space-3); font-size: 20px; line-height: 26px; }
+.modal p { margin: 0 0 var(--space-5); color: var(--color-text-muted); line-height: 1.5; }
+.modal .actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.modal .x { position: absolute; top: 12px; right: 12px; }
+.toasts { display: grid; gap: var(--space-3); max-width: 420px; }
+.toast { border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 12px 16px; font-size: 14px; line-height: 20px; display: flex; gap: var(--space-3); }
+.toast b { display: block; }
+.t-info { background: var(--color-canvas); color: var(--color-text); box-shadow: var(--shadow-sm), 0 0 0 1px var(--color-border-subtle); }
+.t-success { background: var(--color-success); color: #fff; }
+.t-warning { background: var(--color-warning); color: #111; }
+.t-error { background: var(--color-danger); color: #fff; }
+
+/* ===== Map ===== */
+.map { position: relative; height: 420px; background: radial-gradient(ellipse at 70% 40%, #f2c94c 0 10%, #f2994a 18%, #c0398a 34%, #4b2c91 52%, #1b1f5c 70%, var(--color-map-bg) 90%); overflow: hidden; border-radius: var(--radius-sm); }
+.map .land { position: absolute; left: 8%; top: 18%; width: 26%; height: 64%; background: #1c1c1c; border-radius: 40% 60% 55% 45%; }
+.map-title { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); color: #fff; text-shadow: var(--shadow-text-map); text-align: center; }
+.map-title .main { font-size: 28.8px; line-height: 37px; font-weight: 700; }
+.map-title .sub { font-size: 16px; font-weight: 600; }
+.legend { margin-top: 8px; width: 280px; height: 10px; border: 1px solid #fff; background: linear-gradient(90deg, #1b1f5c, #4b2c91, #c0398a, #f2994a, #f2c94c); }
+.legend-ticks { display: flex; justify-content: space-between; font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .5px; margin-top: 2px; }
+.panel { position: absolute; left: 0; top: 90px; width: 220px; background: var(--color-surface); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; box-shadow: var(--shadow-lg); padding: 8px 12px 8px 32px; }
+.panel .item { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 14px; color: var(--color-text-muted); padding: 3px 0; cursor: pointer; }
+.panel .item:hover { color: var(--color-text-secondary); }
+.panel .item.active { color: var(--color-map-active); }
+.panel .dot { width: 14px; height: 14px; border-radius: var(--radius-full); border: 2px solid currentColor; }
+.panel hr { border: none; border-top: 1px solid var(--color-border-subtle); margin: 6px 0; }
+.handle { position: absolute; left: 220px; top: 210px; width: 26px; height: 34px; background: var(--color-surface); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
+.map .tagbox { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 2px; }
+.map .tagbox span { background: var(--color-scrim-tag); color: #fff; font-size: 12.8px; padding: 2px 6px; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+footer { padding: var(--space-8) 0 var(--space-12); color: var(--color-text-muted); font-size: 12.8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap"><b>Phân cụm vùng biển</b><nav><span>Bản đồ</span><span>Lần chạy</span><span>So sánh</span><span>Dữ liệu</span></nav></div></div>
+
+<div class="hero"><div class="wrap">
+  <p class="overline">Design preview</p>
+  <h1 class="t-h1">Bộ token giao diện</h1>
+  <p>Xem nhanh màu, chữ, khoảng cách, bo góc, đổ bóng và thành phần theo đúng token trong <a href="DESIGN.md">DESIGN.md</a>. Nhãn <span class="est">ƯỚC LƯỢNG</span> đánh dấu phần không đo được trên site tham khảo. Rê chuột, bấm Tab để xem trạng thái thật.</p>
+  <div class="toc">
+    <a class="btn btn-secondary btn-compact" href="#colors">Màu</a>
+    <a class="btn btn-secondary btn-compact" href="#type">Chữ</a>
+    <a class="btn btn-secondary btn-compact" href="#space">Khoảng cách, bo góc, bóng</a>
+    <a class="btn btn-secondary btn-compact" href="#buttons">Nút</a>
+    <a class="btn btn-secondary btn-compact" href="#inputs">Ô nhập</a>
+    <a class="btn btn-secondary btn-compact" href="#cards">Thẻ</a>
+    <a class="btn btn-secondary btn-compact" href="#misc">Nhãn, tab, bảng</a>
+    <a class="btn btn-secondary btn-compact" href="#overlay">Modal, thông báo</a>
+    <a class="btn btn-secondary btn-compact" href="#map">Bản đồ</a>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<section id="colors">
+  <p class="overline">Colors</p>
+  <h2 class="sec">Bảng màu</h2>
+  <div id="swatch-groups"></div>
+  <p class="note">Số ở góc mỗi ô là tỷ lệ tương phản giữa chữ đặt trên màu đó và màu nền (tính trực tiếp trong trình duyệt).</p>
+</section>
+
+<section id="type">
+  <p class="overline">Typography</p>
+  <h2 class="sec">Cỡ chữ</h2>
+  <div class="type-row"><span class="tk">text-h1 · 48/62 · 400</span><span class="t-h1">Phân cụm vùng biển</span></div>
+  <div class="type-row"><span class="tk">text-h2 · 26/34 · 400</span><span class="t-h2">Kết quả theo tháng</span></div>
+  <div class="type-row"><span class="tk">text-h3 · 20/26 · 700</span><span class="t-h3">So sánh ba phương pháp</span></div>
+  <div class="type-row"><span class="tk">text-h4 · 16/21 · 700</span><span class="t-h4">DBSCAN cải tiến - 07/2023</span></div>
+  <div class="type-row"><span class="tk">text-body · 16/21 · 400</span><span class="t-body">Nhiệt độ bề mặt trung bình 28,4 °C, độ mặn 33,6 PSU.</span></div>
+  <div class="type-row"><span class="tk">text-body-long · 16/24</span><span class="t-body-long">Đoạn văn dài dùng độ cao dòng 1,5 để dấu tiếng Việt như ả, ệ, ữ, ợ không chạm dòng trên. Cụm 3 có nhiệt độ cao hơn và độ mặn thấp hơn trung bình vùng.</span></div>
+  <div class="type-row"><span class="tk">text-label · 14/22 · 500</span><span class="t-label">Bán kính ε</span></div>
+  <div class="type-row"><span class="tk">text-button · 14/14 · 600</span><span class="t-button">Chạy thuật toán</span></div>
+  <div class="type-row"><span class="tk">text-small · 12.8/16.6</span><span class="t-small">Lưới 1/12° · 60 tháng · 1.076 ô</span></div>
+  <div class="type-row"><span class="tk">text-overline · 14/18 · 700</span><span class="t-overline">Mới cập nhật</span></div>
+  <div class="type-row"><span class="tk">text-caption · 10/13 · 700</span><span class="t-caption">0 °C · 10 · 20 · 30</span></div>
+  <div class="type-row"><span class="tk">text-code · 13/20 <span class="est">ƯỚC LƯỢNG</span></span><span class="t-code">eps=0.35, min_pts=6, h=2</span></div>
+</section>
+
+<section id="space">
+  <p class="overline">Spacing · Radius · Elevation</p>
+  <h2 class="sec">Khoảng cách, bo góc, đổ bóng</h2>
+  <div id="space-rows"></div>
+  <h3 class="sub">Bo góc</h3>
+  <div class="grid boxes">
+    <div class="box" style="border-radius:var(--radius-none)">radius-none<br>0</div>
+    <div class="box" style="border-radius:var(--radius-sm)">radius-sm<br>4px</div>
+    <div class="box" style="border-radius:var(--radius-md)">radius-md<br>8px <span class="est">ƯL</span></div>
+    <div class="box" style="border-radius:var(--radius-lg)">radius-lg<br>12px</div>
+    <div class="box" style="border-radius:var(--radius-xl)">radius-xl<br>16px</div>
+    <div class="box" style="border-radius:var(--radius-full)">radius-full</div>
+  </div>
+  <h3 class="sub">Đổ bóng</h3>
+  <div class="grid boxes shadows">
+    <div class="box">shadow-none</div>
+    <div class="box" style="box-shadow:var(--shadow-sm)">shadow-sm <span class="est">ƯL</span></div>
+    <div class="box" style="box-shadow:var(--shadow-md)">shadow-md</div>
+    <div class="box" style="box-shadow:var(--shadow-lg)">shadow-lg</div>
+  </div>
+</section>
+
+<section id="buttons">
+  <p class="overline">Components</p>
+  <h2 class="sec">Nút</h2>
+  <div class="scroll-x"><table class="state-table">
+    <thead><tr><th>Biến thể</th><th>Mặc định</th><th>Hover</th><th>Focus</th><th>Disabled</th></tr></thead>
+    <tbody>
+      <tr><td class="t-small">Primary</td><td><button class="btn btn-primary">Chạy</button></td><td><button class="btn btn-primary is-hover" tabindex="-1">Chạy</button></td><td><button class="btn btn-primary is-focus" tabindex="-1">Chạy</button></td><td><button class="btn btn-primary" disabled>Chạy</button></td></tr>
+      <tr><td class="t-small">Secondary</td><td><button class="btn btn-secondary">Hủy</button></td><td><button class="btn btn-secondary is-hover" tabindex="-1">Hủy</button></td><td><button class="btn btn-secondary is-focus" tabindex="-1">Hủy</button></td><td><button class="btn btn-secondary" disabled>Hủy</button></td></tr>
+      <tr><td class="t-small">Ghost <span class="est">ƯL</span></td><td><button class="btn btn-ghost">Xem chi tiết</button></td><td><button class="btn btn-ghost is-hover" tabindex="-1">Xem chi tiết</button></td><td><button class="btn btn-ghost is-focus" tabindex="-1">Xem chi tiết</button></td><td><button class="btn btn-ghost" disabled>Xem chi tiết</button></td></tr>
+      <tr><td class="t-small">Danger</td><td><button class="btn btn-danger">Xóa lần chạy</button></td><td><button class="btn btn-danger is-hover" tabindex="-1">Xóa lần chạy</button></td><td><button class="btn btn-danger is-focus" tabindex="-1">Xóa lần chạy</button></td><td><button class="btn btn-danger" disabled>Xóa lần chạy</button></td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="sub">Cỡ nhỏ và nút biểu tượng</h3>
+  <div class="row">
+    <button class="btn btn-secondary btn-compact">Lọc nâng cao</button>
+    <button class="btn btn-primary btn-compact">Áp dụng</button>
+    <button class="btn btn-primary btn-icon" aria-label="Tải xuống"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg></button>
+    <button class="btn btn-secondary btn-icon" aria-label="Chia sẻ"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><path d="m5.8 7 4.4-2M5.8 9l4.4 2"/></svg></button>
+  </div>
+</section>
+
+<section id="inputs">
+  <p class="overline">Components</p>
+  <h2 class="sec">Ô nhập</h2>
+  <div class="fields">
+    <div class="field"><label for="f1">Mặc định</label><input id="f1" class="input" placeholder="Nhập tên vùng"></div>
+    <div class="field"><label for="f2">Có biểu tượng</label><div class="with-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="f2" class="input" placeholder="Tìm lần chạy"></div></div>
+    <div class="field"><label for="f3">Focus</label><input id="f3" class="input is-focus" value="0.35"></div>
+    <div class="field"><label for="f4">Lỗi <span class="est">ƯL</span></label><input id="f4" class="input is-error" value="-1" aria-invalid="true" aria-describedby="e4"><span id="e4" class="err-msg">ε phải lớn hơn 0.</span></div>
+    <div class="field"><label for="f5">Disabled <span class="est">ƯL</span></label><input id="f5" class="input" value="Vùng đã có dữ liệu" disabled></div>
+    <div class="field"><label for="f6">Danh sách chọn</label><input id="f6" class="input" value="DBSCAN cải tiến" readonly>
+      <div class="dropdown" role="listbox"><div role="option">DBSCAN nền</div><div role="option" class="is-hover">DBSCAN có không gian</div><div role="option" aria-selected="true">DBSCAN cải tiến</div></div></div>
+  </div>
+</section>
+
+<section id="cards">
+  <p class="overline">Components</p>
+  <h2 class="sec">Thẻ</h2>
+  <div class="grid cards">
+    <a class="card" href="#cards"><div class="thumb a"><div class="tag-img"><span>T</span><span>S</span></div></div><div class="title">Khánh Hòa - DBSCAN cải tiến</div><div class="meta id">RUN-2023-07-F45</div><div class="meta">07/2023 · ε 0.35 · MinPts 6</div><div class="meta">7 cụm · nhiễu 4,2% · Silhouette 0,51</div></a>
+    <a class="card" href="#cards"><div class="thumb b"><div class="tag-img"><span>T</span></div></div><div class="title">Khánh Hòa - DBSCAN nền</div><div class="meta id">RUN-2023-07-F43</div><div class="meta">07/2023 · ε 0.30 · MinPts 6</div><div class="meta">5 cụm · nhiễu 9,8% · Silhouette 0,42</div></a>
+    <a class="card" href="#cards"><div class="thumb c"><div class="tag-img"><span>Lô</span></div></div><div class="title">Lô 01/2020 - 12/2024</div><div class="meta id">BATCH-0012</div><div class="meta">180 lần chạy · 3 phương pháp</div><div class="meta">Xong 142/180</div></a>
+  </div>
+  <p class="note">Ảnh trong thẻ là dải màu minh họa, không phải ảnh của site tham khảo. Rê chuột lên thẻ: chữ thông tin đậm lên.</p>
+</section>
+
+<section id="misc">
+  <p class="overline">Components</p>
+  <h2 class="sec">Nhãn, tab, bảng</h2>
+  <h3 class="sub" style="margin-top:0">Nhãn trạng thái <span class="est">ƯỚC LƯỢNG</span></h3>
+  <div class="badges"><span class="badge b-info">Đang chạy</span><span class="badge b-success">Hoàn thành</span><span class="badge b-warning">Chờ hàng đợi</span><span class="badge b-danger">Lỗi</span><span class="badge b-neutral">Nháp</span></div>
+  <h3 class="sub">Tab điều hướng</h3>
+  <div class="scroll-x"><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Bản đồ cụm</button><button class="tab" role="tab" aria-selected="false">Chỉ số</button><button class="tab" role="tab" aria-selected="false">Biểu đồ T-S</button></div></div>
+  <h3 class="sub">Bảng so sánh phương pháp <span class="est">ƯỚC LƯỢNG</span></h3>
+  <div class="scroll-x"><table class="data">
+    <thead><tr><th>Chỉ số</th><th class="num">DBSCAN nền</th><th class="num">Có không gian</th><th class="num">Cải tiến</th></tr></thead>
+    <tbody>
+      <tr><td>Silhouette (cao hơn tốt hơn)</td><td class="num">0,42</td><td class="num">0,47</td><td class="num best">0,51</td></tr>
+      <tr><td>Davies-Bouldin (thấp hơn tốt hơn)</td><td class="num">1,08</td><td class="num">0,95</td><td class="num best">0,81</td></tr>
+      <tr><td>Tỷ lệ nhiễu</td><td class="num">9,8%</td><td class="num">6,1%</td><td class="num best">4,2%</td></tr>
+      <tr><td>Tính liên tục không gian</td><td class="num">2,7</td><td class="num">1,6</td><td class="num best">1,0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Số trong bảng và thẻ là dữ liệu minh họa.</p>
+</section>
+
+<section id="overlay">
+  <p class="overline">Components</p>
+  <h2 class="sec">Modal và thông báo</h2>
+  <div class="modal-stage">
+    <div class="modal" role="dialog" aria-labelledby="mt">
+      <button class="btn btn-ghost btn-icon x" aria-label="Đóng"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+      <h3 id="mt">Công bố kết quả? <span class="est">ƯỚC LƯỢNG</span></h3>
+      <p>Bản công bố hiện tại của Khánh Hòa - DBSCAN cải tiến - 07/2023 sẽ được thay bằng lần chạy này.</p>
+      <div class="actions"><button class="btn btn-secondary">Hủy</button><button class="btn btn-primary">Công bố</button></div>
+    </div>
+  </div>
+  <h3 class="sub">Thông báo</h3>
+  <div class="toasts">
+    <div class="toast t-info"><div><b>Đã đưa vào hàng đợi</b>Lô 180 lần chạy đang chờ worker.</div></div>
+    <div class="toast t-success"><div><b>Lô chạy xong</b>178 thành công, 2 lỗi.</div></div>
+    <div class="toast t-warning"><div><b>Chỉ có 1 cụm</b>Hãy thử gợi ý tham số (F4.2).</div></div>
+    <div class="toast t-error"><div><b>Lần chạy lỗi</b>Vùng chưa có mạng lưới.</div></div>
+  </div>
+</section>
+
+<section id="map">
+  <p class="overline">Components</p>
+  <h2 class="sec">Bảng điều khiển trên bản đồ</h2>
+  <div class="map">
+    <div class="land"></div>
+    <div class="map-title"><div class="main">Nhiệt độ (°C)</div><div class="sub">07/2023 · DBSCAN cải tiến</div><div class="legend"></div><div class="legend-ticks"><span>24</span><span>26</span><span>28</span><span>30</span></div></div>
+    <div class="panel">
+      <div class="item active">Nhiệt độ <span class="dot"></span></div>
+      <div class="item">Độ mặn <span class="dot"></span></div>
+      <div class="item">Cụm <span class="dot"></span></div>
+      <div class="item">Dòng chảy <span class="dot"></span></div>
+      <hr>
+      <div class="item">So sánh song song <span class="dot"></span></div>
+      <div class="item">Biểu đồ T-S <span class="dot"></span></div>
+    </div>
+    <div class="handle">‹</div>
+    <div class="tagbox"><span>1/12°</span><span>Tầng mặt</span></div>
+  </div>
+  <p class="note">Nền bản đồ là dải màu minh họa. Thang màu dữ liệu thật sẽ định nghĩa riêng khi làm F6.</p>
+</section>
+
+</main>
+<footer class="wrap">Nguồn đo: computed style của các trang Copernicus Marine Service (02/12/2026). Màu chính đã đổi sang màu riêng của đề tài. Chi tiết và nguồn từng giá trị trong DESIGN.md.</footer>
+
+<script>
+// Bảng màu: dựng từ biến CSS để luôn khớp token
+const groups = {
+  "Thương hiệu": [["primary","#FFFFFF"],["primary-hover","#FFFFFF"],["primary-active","#FFFFFF"],["primary-subtle","#155E75"],["focus-ring",null],["secondary","#000000"],["secondary-hover","#000000"],["accent","#111111"],["accent-cyan","#111111"],["map-active",null]],
+  "Trạng thái": [["success","#FFFFFF"],["success-subtle","#2F7D32"],["warning","#111111"],["warning-text",null],["warning-subtle","#B45309"],["danger","#FFFFFF"],["danger-text",null],["danger-subtle","#B50500"]],
+  "Nền": [["canvas","#111111"],["surface","#111111"],["surface-muted","#111111"],["surface-sunken","#111111"],["surface-hover","#111111"],["map-bg","#FFFFFF"],["map-surface","#FFFFFF"],["map-card","#C7C7D8"]],
+  "Chữ": [["text",null],["text-strong",null],["text-secondary",null],["text-muted",null],["text-subtle",null],["text-link",null]],
+  "Viền": [["border",null],["border-subtle",null],["border-strong",null],["border-focus",null]]
+};
+const cs = getComputedStyle(document.documentElement);
+const hex = n => cs.getPropertyValue("--color-" + n).trim().toUpperCase();
+const lum = h => { const c = [1,3,5].map(i => parseInt(h.slice(i,i+2),16)/255).map(v => v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4)); return .2126*c[0] + .7152*c[1] + .0722*c[2]; };
+const ratio = (a,b) => { const x = lum(a), y = lum(b); return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(2); };
+const host = document.getElementById("swatch-groups");
+for (const [g, items] of Object.entries(groups)) {
+  const h = document.createElement("h3"); h.className = "sub"; h.textContent = g; host.appendChild(h);
+  const grid = document.createElement("div"); grid.className = "grid swatches"; host.appendChild(grid);
+  for (const [name, fg] of items) {
+    const bg = hex(name);
+    const textOnWhite = fg === null;
+    const pair = textOnWhite ? ["#FFFFFF", bg] : [bg, fg];
+    const el = document.createElement("div"); el.className = "sw";
+    el.innerHTML = `<div class="chip" style="background:${pair[0]};color:${pair[1]};${textOnWhite ? 'border-bottom:1px solid var(--color-border-subtle)' : ''}">${textOnWhite ? 'Aa trên trắng ' : 'Aa '}${ratio(pair[0], pair[1])}:1</div><div class="meta"><div class="name">color-${name}</div><div class="hex">${bg}</div></div>`;
+    if (textOnWhite) el.querySelector(".chip").insertAdjacentHTML("afterbegin", `<span style="margin-right:auto;width:28px;height:28px;border-radius:4px;background:${bg};align-self:center"></span>`);
+    grid.appendChild(el);
+  }
+}
+// Spacing
+const sh = document.getElementById("space-rows");
+[["space-0-5",2],["space-1",4],["space-2",8],["space-3",12],["space-4",16],["space-5",20],["space-6",24],["space-8",32],["space-10",40],["space-12",48]].forEach(([n,v]) => {
+  sh.insertAdjacentHTML("beforeend", `<div class="space-row"><span class="lbl">${n} · ${v}px</span><span class="bar" style="width:var(--${n})"></span></div>`);
+});
+</script>
+</body>
+</html>

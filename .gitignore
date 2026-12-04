@@ -20,3 +20,7 @@ downloads/
 .idea/
 __pycache__/
 .venv/
+
+# Hướng dẫn agent cục bộ, không công khai
+CLAUDE.md
+CLAUDE.local.md

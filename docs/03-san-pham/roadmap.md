@@ -1,8 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-07 · Phiên bản mới nhất: chưa gắn tag (Đợt 1 đã push: Backend `95c81c0`, Frontend `8a9fa73`, INfra `d694e78`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-07 · Phiên bản mới nhất: chưa gắn tag (Đợt 1 đã push: Backend `47c864f`, Frontend `3c49de8`, INfra `d694e78`) · Trạng thái: ✅ Đã chốt (2026-12-04)
 >
-> **Đợt 1 (2026-12-07):** backend + API thật cho F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1, F6.2; kiểm chứng bằng PHPUnit (54 test) và Playwright theo từng vai trò. Báo cáo: [kiểm thử Đợt 1](../02-ky-thuat/kiem-thu-dot-1.md).
+> **Đợt 1 (2026-12-07):** backend + API thật cho F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1, F6.2; kiểm chứng bằng PHPUnit (54 test) và Playwright theo từng vai trò. Báo cáo: [kiểm thử Đợt 1](../02-ky-thuat/kiem-thu-dot-1.md), [kiểm tra kết nối và tích hợp](../02-ky-thuat/kiem-tra-tich-hop-dot-1.md).
 >
 > **Bước 09 (2026-12-04):** giao diện React đủ 17 màn hình chạy với dữ liệu mẫu tại http://localhost:8888; 64/64 kiểm tra Playwright đạt. 🟡 ở mục 2 và 3 nghĩa là **giao diện xong (dữ liệu mẫu), còn backend và nối API thật**.
 >
@@ -27,6 +27,7 @@
 | Tính năng mới | Xong | Còn lại |
 |---|---|---|
 | N1 | 1/1 ✅ [xong](#xong-n1) | - |
+| N2 | 1/1 ✅ [xong](#xong-n2) | - |
 
 ## 2. Việc cần làm
 
@@ -65,6 +66,7 @@
 | Mã | Tính năng | App | Đợt | Trạng thái |
 |---|---|---|---|---|
 | <a id="n1"></a>N1 | Lọc nhanh nhóm tháng mùa gió Đông Bắc / Tây Nam trên thanh thời gian bản đồ (không đổi ERD; ranh giới tháng chờ giảng viên xác nhận) | CK | Đ3 | ✅ [xong](#xong-n1) |
+| <a id="n2"></a>N2 | Giao diện thích ứng điện thoại, máy tính bảng: không tràn ngang 320-1920 px, vùng chạm đủ lớn trên màn cảm ứng, chiều cao theo phần nhìn thấy (dvh), chừa tai thỏ | HT | Đợt 1 | ✅ [xong](#xong-n2) |
 
 ### 2.3 Cần credential 🔑
 
@@ -207,7 +209,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 
 ## 4. Cách thêm tính năng
 
-Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N2**). Cần tài khoản/hạ tầng ngoài → 2.3.
+Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N3**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
 
@@ -238,6 +240,8 @@ Kiểm chứng: PHPUnit 54/54, Playwright theo vai trò khách/admin/researcher/
 
 <a id="xong-n1"></a>
 - N1 Lọc nhanh tháng gió mùa Đông Bắc (11-4) / Tây Nam (5-10) trên thanh thời gian
+<a id="xong-n2"></a>
+- N2 Giao diện thích ứng điện thoại, máy tính bảng (Frontend `3c49de8`); đo bằng Playwright 10 cỡ màn hình × 11 trang × 4 vai trò
 
 Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng Playwright ngày 2026-12-04:
 

@@ -1,6 +1,10 @@
 # Roadmap
 
-> Cập nhật: 2026-12-04 · Phiên bản mới nhất: chưa có (chưa có code) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-07 · Phiên bản mới nhất: chưa gắn tag (Đợt 1 đã push: Backend `95c81c0`, Frontend `8a9fa73`, INfra `d694e78`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đợt 1 (2026-12-07):** backend + API thật cho F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1, F6.2; kiểm chứng bằng PHPUnit (54 test) và Playwright theo từng vai trò. Báo cáo: [kiểm thử Đợt 1](../02-ky-thuat/kiem-thu-dot-1.md).
+>
+> **Bước 09 (2026-12-04):** giao diện React đủ 17 màn hình chạy với dữ liệu mẫu tại http://localhost:8888; 64/64 kiểm tra Playwright đạt. 🟡 ở mục 2 và 3 nghĩa là **giao diện xong (dữ liệu mẫu), còn backend và nối API thật**.
 >
 > Ký hiệu: ✅ xong · 🟡 một phần · ⬜ chưa làm · 🔑 cần credential · 🏗 subsystem lớn.
 > App: **CK** = trang công khai (Người xem) · **NC** = khu nghiên cứu (Nhà nghiên cứu) · **QT** = khu quản trị (Quản trị viên) · **HT** = toàn hệ thống.
@@ -12,17 +16,17 @@
 
 | Module | App | Trạng thái | Còn lại |
 |---|---|---|---|
-| M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | ⬜ | Đ0, Đ13 |
-| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | ⬜ | F1.1-F1.10 (Đ1, Đ6, Đ10, Đ11) |
-| M2 Quản lý dữ liệu (F2) | QT, NC | ⬜ | F2.1-F2.6 (Đ2, Đ9, Đ11) |
-| M3 Mạng lưới ô lưới (F3) | QT, NC | ⬜ | F3.1-F3.4 (Đ4, Đ9) |
-| M4 Phân cụm (F4) | NC, QT | ⬜ | F4.1-F4.9 (Đ5, Đ6, Đ8, Đ9) |
-| M5 Đánh giá và so sánh (F5) | NC, CK | ⬜ | F5.1-F5.5 (Đ5, Đ7, Đ10) |
-| M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | ⬜ | F6.1-F6.9 (Đ3, Đ8, Đ9, Đ11) |
+| M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); còn compose prod, sao lưu, triển khai (Đ13) |
+| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); còn F1.6-F1.10 (Đ6, Đ10, Đ11) |
+| M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
+| M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); danh sách láng giềng h bước làm cùng F4.5 ở Đ5) |
+| M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); còn DbscanService PHP, hàng đợi F4.1-F4.9 (Đ5, Đ6, Đ8, Đ9) |
+| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); còn Python chỉ số, ARI, báo cáo thật (Đ5, Đ7, Đ10) |
+| M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); còn F6.3-F6.5, F6.7-F6.9 (Đ8, Đ9, Đ11) |
 
 | Tính năng mới | Xong | Còn lại |
 |---|---|---|
-| N1 | 0/1 | [N1](#n1) |
+| N1 | 1/1 ✅ [xong](#xong-n1) | - |
 
 ## 2. Việc cần làm
 
@@ -30,55 +34,37 @@
 
 | Mã | Chức năng | Tính năng | App | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| M0 | - | Docker compose dev (mysql, redis, minio, nginx), khung Laravel 13, khung React, `GET /health` | HT | Must | Đ0 | ⬜ |
-| M1 | F1.1 | Đăng nhập email + mật khẩu, khóa tạm 15 phút sau 5 lần sai | NC, QT | Must | Đ1 | ⬜ |
-| M1 | F1.2 | Đăng xuất | NC, QT | Must | Đ1 | ⬜ |
-| M1 | F1.3 | Đổi mật khẩu, kiểm mật khẩu cũ | NC, QT | Must | Đ1 | ⬜ |
-| M1 | F1.4 | Thêm, sửa, khóa, mở khóa tài khoản | QT | Must | Đ1 | ⬜ |
-| M1 | F1.5 | Gán vai trò researcher/admin | QT | Must | Đ1 | ⬜ |
-| M1 | F1.6 | Xem nhật ký hệ thống | QT | Should | Đ10 | ⬜ |
-| M1 | F1.7 | Đặt lại mật khẩu tạm, bắt đổi lần sau (⚠️ G2) | QT | Should | Đ10 | ⬜ |
-| M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | ⬜ |
-| M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | ⬜ |
-| M1 | F1.10 | Thông báo trong ứng dụng (chuông) | NC, QT | Should | Đ6 | ⬜ |
-| M2 | F2.1 | Khai báo vùng nghiên cứu theo khung tọa độ (⚠️ G6 không có mô tả) | QT | Must | Đ2 | ⬜ |
-| M2 | F2.3 | Upload CSV, kiểm cột, nhập `cells`, `observations` | QT | Must | Đ2 | ⬜ |
-| M2 | F2.4 | Tiền xử lý: loại NaN, ô đất liền; chuẩn hóa z-score lúc chạy (⚠️ G7) | QT | Must | Đ2 | ⬜ |
-| M2 | F2.5 | Bảng dữ liệu theo tháng, thống kê min/max/TB/độ lệch chuẩn | NC, QT | Should | Đ9 | ⬜ |
-| M2 | F2.6 | Phiên bản dữ liệu: kích hoạt, xóa, thay đợt | QT | Must | Đ2 | ⬜ |
-| M3 | F3.1 | Sinh nút từ ô biển hợp lệ | QT | Must | Đ4 | ⬜ |
-| M3 | F3.2 | Sinh cạnh 4/8 hướng, không qua đất liền | QT | Must | Đ4 | ⬜ |
-| M3 | F3.3 | Khoảng cách cạnh; phần theo T, S, dòng chảy tính lúc chạy | QT | Must | Đ4 | ⬜ |
-| M3 | F3.4 | Xem mạng lưới trên bản đồ, thống kê nút/cạnh | NC, QT | Should | Đ9 | ⬜ |
-| M4 | F4.1 | Cấu hình vùng, tháng, thuật toán, ε, MinPts, trọng số | NC | Must | Đ5 | ⬜ |
-| M4 | F4.2 | Gợi ý tham số bằng đồ thị k-distance | NC | Should | Đ9 | ⬜ |
-| M4 | F4.3 | Chạy DBSCAN nền (khớp sklearn) | NC | Must | Đ5 | ⬜ |
-| M4 | F4.4 | Chạy DBSCAN có không gian (khớp sklearn) | NC | Must | Đ5 | ⬜ |
-| M4 | F4.5 | Chạy DBSCAN cải tiến trên mạng lưới (⚠️ G4 ε thích nghi) | NC | Must | Đ5 | ⬜ |
-| M4 | F4.6 | Chạy hàng loạt nhiều tháng × thuật toán qua hàng `batch` | NC | Must | Đ6 | ⬜ |
-| M4 | F4.7 | Lịch sử lần chạy: lọc, xem, chạy lại, xóa (v1 không có ghi chú/gắn nhãn, G3) | NC | Must | Đ5 | ⬜ |
-| M4 | F4.8 | Công bố/hủy công bố, mỗi (vùng, thuật toán, tháng) một bản | QT | Must | Đ8 | ⬜ |
-| M4 | F4.9 | Quản lý mẫu cấu hình | NC | Should | Đ9 | ⬜ |
-| M5 | F5.1 | Tính chỉ số sau mỗi lần chạy (Python) | NC | Must | Đ5 | ⬜ |
-| M5 | F5.2 | Bảng so sánh 3 phương pháp | NC, CK | Must | Đ7 | ⬜ |
-| M5 | F5.3 | Biểu đồ so sánh đường/cột | NC, CK | Must | Đ7 | ⬜ |
-| M5 | F5.4 | ARI giữa các tháng liền nhau | NC | Must | Đ6 (job), Đ7 (trang) | ⬜ |
-| M5 | F5.5 | Xuất CSV, Excel, PNG, PDF | NC | Should | Đ10 | ⬜ |
-| M6 | F6.1 | Hiển thị vùng, lưới ô trên OpenStreetMap | CK | Must | Đ3 | ⬜ |
-| M6 | F6.2 | Bản đồ nhiệt độ, độ mặn có chú giải | CK | Must | Đ3 | ⬜ |
-| M6 | F6.3 | Bản đồ cụm, nhiễu màu xám | CK | Must | Đ8 | ⬜ |
-| M6 | F6.4 | Chi tiết ô lưới | CK | Must | Đ8 | ⬜ |
-| M6 | F6.5 | Thông tin cụm | CK | Must | Đ8 | ⬜ |
-| M6 | F6.6 | Thanh trượt tháng, nút phát | CK | Must | Đ3 | ⬜ |
-| M6 | F6.7 | Hai bản đồ song song đồng bộ | CK | Must | Đ8 | ⬜ |
-| M6 | F6.8 | Vector dòng chảy | CK | Could | Đ11 | ⬜ |
-| M6 | F6.9 | Biểu đồ T-S | CK | Should | Đ9 | ⬜ |
+| M1 | F1.6 | Xem nhật ký hệ thống | QT | Should | Đ10 | 🟡 |
+| M1 | F1.7 | Đặt lại mật khẩu tạm, bắt đổi lần sau (⚠️ G2) | QT | Should | Đ10 | 🟡 |
+| M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | 🟡 |
+| M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | 🟡 |
+| M1 | F1.10 | Thông báo trong ứng dụng (chuông) | NC, QT | Should | Đ6 | 🟡 |
+| M4 | F4.1 | Cấu hình vùng, tháng, thuật toán, ε, MinPts, trọng số | NC | Must | Đ5 | 🟡 |
+| M4 | F4.2 | Gợi ý tham số bằng đồ thị k-distance | NC | Should | Đ9 | 🟡 |
+| M4 | F4.3 | Chạy DBSCAN nền (khớp sklearn) | NC | Must | Đ5 | 🟡 |
+| M4 | F4.4 | Chạy DBSCAN có không gian (khớp sklearn) | NC | Must | Đ5 | 🟡 |
+| M4 | F4.5 | Chạy DBSCAN cải tiến trên mạng lưới (⚠️ G4 ε thích nghi) | NC | Must | Đ5 | 🟡 |
+| M4 | F4.6 | Chạy hàng loạt nhiều tháng × thuật toán qua hàng `batch` | NC | Must | Đ6 | 🟡 |
+| M4 | F4.7 | Lịch sử lần chạy: lọc, xem, chạy lại, xóa (v1 không có ghi chú/gắn nhãn, G3) | NC | Must | Đ5 | 🟡 |
+| M4 | F4.8 | Công bố/hủy công bố, mỗi (vùng, thuật toán, tháng) một bản | QT | Must | Đ8 | 🟡 |
+| M4 | F4.9 | Quản lý mẫu cấu hình | NC | Should | Đ9 | 🟡 |
+| M5 | F5.1 | Tính chỉ số sau mỗi lần chạy (Python) | NC | Must | Đ5 | 🟡 |
+| M5 | F5.2 | Bảng so sánh 3 phương pháp | NC, CK | Must | Đ7 | 🟡 |
+| M5 | F5.3 | Biểu đồ so sánh đường/cột | NC, CK | Must | Đ7 | 🟡 |
+| M5 | F5.4 | ARI giữa các tháng liền nhau | NC | Must | Đ6 (job), Đ7 (trang) | 🟡 |
+| M5 | F5.5 | Xuất CSV, Excel, PNG, PDF | NC | Should | Đ10 | 🟡 |
+| M6 | F6.3 | Bản đồ cụm, nhiễu màu xám | CK | Must | Đ8 | 🟡 |
+| M6 | F6.4 | Chi tiết ô lưới | CK | Must | Đ8 | 🟡 |
+| M6 | F6.5 | Thông tin cụm | CK | Must | Đ8 | 🟡 |
+| M6 | F6.7 | Hai bản đồ song song đồng bộ | CK | Must | Đ8 | 🟡 |
+| M6 | F6.8 | Vector dòng chảy | CK | Could | Đ11 | 🟡 |
+| M6 | F6.9 | Biểu đồ T-S | CK | Should | Đ9 | 🟡 |
 
 ### 2.2 Tính năng mới
 
 | Mã | Tính năng | App | Đợt | Trạng thái |
 |---|---|---|---|---|
-| <a id="n1"></a>N1 | Lọc nhanh nhóm tháng mùa gió Đông Bắc / Tây Nam trên thanh thời gian bản đồ (không đổi ERD; ranh giới tháng chờ giảng viên xác nhận) | CK | Đ3 | ⬜ |
+| <a id="n1"></a>N1 | Lọc nhanh nhóm tháng mùa gió Đông Bắc / Tây Nam trên thanh thời gian bản đồ (không đổi ERD; ranh giới tháng chờ giảng viên xác nhận) | CK | Đ3 | ✅ [xong](#xong-n1) |
 
 ### 2.3 Cần credential 🔑
 
@@ -97,18 +83,18 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 
 | Đợt | Thời gian | Màn hình (tạm) | Chức năng | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|
-| [Đ0](#d0) | 04-07/12 | Khung bố cục | M0 | Kiến trúc được chốt | ⬜ |
-| [Đ1](#d1) | 07-09/12 | S04, S15 | F1.1-F1.5 | Đ0 | ⬜ |
-| [Đ2](#d2) | 09-11/12 | S12 | F2.1, F2.3, F2.4, F2.6 | Đ1 | ⬜ |
-| [Đ3](#d3) | 11-13/12 | S01 | F6.1, F6.2, F6.6, N1 | Đ2 | ⬜ |
-| [Đ4](#d4) | 14-15/12 | S13 | F3.1-F3.3 | Đ2 | ⬜ |
-| [Đ5](#d5) | 15-18/12 | S05, S07 | F4.1, F4.3-F4.5, F4.7, F5.1 | Đ4 | ⬜ |
-| [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | ⬜ |
-| [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | ⬜ |
-| [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | ⬜ |
-| [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | ⬜ |
-| [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | ⬜ |
-| [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | ⬜ |
+| [Đ0](#d0) | 04-07/12 | Khung bố cục | M0 | Kiến trúc được chốt | ✅ |
+| [Đ1](#d1) | 07-09/12 | S04, S15 | F1.1-F1.5 | Đ0 | ✅ |
+| [Đ2](#d2) | 09-11/12 | S12 | F2.1, F2.3, F2.4, F2.6 | Đ1 | ✅ |
+| [Đ3](#d3) | 11-13/12 | S01 | F6.1, F6.2, F6.6, N1 | Đ2 | ✅ |
+| [Đ4](#d4) | 14-15/12 | S13 | F3.1-F3.3 | Đ2 | ✅ (`NeighborCache` chuyển sang Đ5) |
+| [Đ5](#d5) | 15-18/12 | S05, S07 | F4.1, F4.3-F4.5, F4.7, F5.1 | Đ4 | 🟡 |
+| [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | 🟡 |
+| [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | 🟡 |
+| [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | 🟡 |
+| [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | 🟡 F2.5, F3.4 xong sớm ở Đợt 1 |
+| [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | 🟡 |
+| [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
 | [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng, Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | ⬜ |
 
@@ -126,7 +112,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
   - Mở `http://localhost:8088` thấy trang khung dùng font và màu theo token.
   - `GET /api/documentation` hiện trang OpenAPI, hoặc ghi rõ l5-swagger chưa hỗ trợ Laravel 13 (rủi ro R1).
   - Mỗi repo có commit đầu trên `main`; không có `.env` trong Git.
-- **Trạng thái:** ⬜
+- **Trạng thái:** ✅ 2026-12-05. Cổng thực tế khác kế hoạch: giao diện Vite **8888**, Nginx/API **8080**, MinIO S3 9010, console **9001** (không có `docker-compose.dev.yml` riêng, Nginx dev chỉ phục vụ API). l5-swagger 12 chạy với Laravel 13 (R1 đóng). MinIO dùng bản fork `pgsty/minio` vì image chính thức ngừng phát hành.
 
 <a id="d1"></a>
 ### Đ1 - Tài khoản và phân quyền
@@ -134,6 +120,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 - **Frontend:** S04 đăng nhập, đổi mật khẩu; S15 danh sách, thêm/sửa/khóa tài khoản, gán vai trò; `useAuth`, `usePermission`, chặn route.
 - **Backend:** migration `users`, `audit_logs`; Sanctum SPA; `/auth/*`; khóa tạm (Redis + `locked_until`); CRUD `/users`; Policy theo ma trận mục 7; seeder 1 admin, 1 researcher.
 - **Nghiệm thu:** đăng nhập/đăng xuất được; sai 5 lần bị khóa 15 phút; researcher gọi `/users` nhận 403; test ma trận vai trò × endpoint đạt.
+- **Trạng thái:** ✅ 2026-12-07. Thêm vai trò `viewer` (Người xem có tài khoản, không quyền nội bộ) theo yêu cầu Đợt 1; seeder 1 tài khoản mỗi vai trò. Quyền dùng Gate từ `config/permissions.php` thay cho Policy.
 
 <a id="d2"></a>
 ### Đ2 - Vùng và nhập dữ liệu
@@ -141,6 +128,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 - **Frontend:** S12 khai báo vùng (vẽ khung trên bản đồ để xác nhận), upload CSV, xem trạng thái nhập, danh sách phiên bản dữ liệu.
 - **Backend:** migration `regions`, `dataset_versions`, `cells`, `observations`; `ImportDatasetJob` (hàng `maintenance`), ghi gộp trong transaction; test tích hợp MinIO (ghi/đọc luồng, xóa, tải qua API).
 - **Nghiệm thu:** nhập `../de_tai_bien/khanh_hoa_2020_2024.csv` ra đúng 1.076 ô, 64.560 số đo; nhập lại không trùng; tệp gốc nằm trong MinIO `raw/`.
+- **Trạng thái:** ✅ 2026-12-07. Nhập `data/copernicus/khanh_hoa_2020_2024.csv` qua giao diện 3 lần: 1 phiên bản, 1.076 ô, 64.560 dòng, 0 dòng trùng; tệp ở MinIO `raw/{vùng}/{sha256}.csv`. Nhập hai bước (kiểm tệp → xác nhận).
 
 <a id="d3"></a>
 ### Đ3 - Bản đồ công khai cơ bản
@@ -148,6 +136,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 - **Frontend:** S01 chọn vùng, tháng; Leaflet canvas vẽ 1.076 ô; tô nhiệt độ/độ mặn có chú giải; thanh trượt tháng + nút phát; nút lọc mùa gió (N1).
 - **Backend:** `/public/regions`, `/grid`, `/months`, `/values` + cache Redis.
 - **Nghiệm thu:** chuyển tháng vẽ lại ≤ 1 giây; hình lưới chỉ tải một lần; xem được trên điện thoại.
+- **Trạng thái:** ✅ 2026-12-07. API `/public/*` + cache Redis, `values` p95 16 ms; chuyển tháng bằng thanh trượt 35 ms (tháng đã tải không gọi lại API); nút phát chạy qua các tháng; lọc Đông Bắc còn 30 tháng; khung 390 px không tràn ngang. Đợt 1 `/public/regions` trả vùng có phiên bản dữ liệu đang dùng (chưa có công bố). Ranh giới tháng mùa gió (N1) vẫn chờ giảng viên xác nhận.
 
 <a id="d4"></a>
 ### Đ4 - Mạng lưới
@@ -155,6 +144,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 - **Frontend:** S13 dựng mạng (chọn 4/8 hướng, h), xem trạng thái job.
 - **Backend:** migration `grid_networks`, `grid_edges`; `NetworkBuilder`, `BuildNetworkJob`, `NeighborCache`.
 - **Nghiệm thu:** mạng 4 hướng Khánh Hòa có 1.076 nút; không có cạnh qua ô đất liền.
+- **Trạng thái:** ✅ 2026-12-07. 4 hướng: 1.076 nút, 2.076 cạnh; 8 hướng: 4.090 cạnh; khoảng cách 9,01-13 km; trọng số theo tháng (α, β, γ) xem được ở S13. `NeighborCache` làm cùng F4.5 (Đ5).
 
 <a id="d5"></a>
 ### Đ5 - Ba thuật toán và chạy lẻ
@@ -221,4 +211,48 @@ Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo 
 
 ## 5. Đã xong
 
-Chưa có tính năng nào xong.
+### Đợt 1 - backend và API thật (2026-12-07, chưa gắn tag)
+
+Kiểm chứng: PHPUnit 54/54, Playwright theo vai trò khách/admin/researcher/viewer, đối chiếu CSDL ([báo cáo](../02-ky-thuat/kiem-thu-dot-1.md)).
+
+<a id="xong-0"></a>
+- M0: docker compose dev (MySQL 8.4, Redis 7, MinIO, Nginx, PHP-FPM, worker, Vite), `make dev`, `GET /api/v1/health`, Swagger `/api/documentation`, 3 repo có commit trên `main`
+<a id="xong-1"></a>
+- F1.1 Đăng nhập (cookie Sanctum), khóa tạm 15 phút sau 5 lần sai; `GET /auth/session` công khai
+- F1.2 Đăng xuất
+- F1.3 Đổi mật khẩu, kiểm mật khẩu cũ, đăng xuất mọi phiên; bắt đổi khi dùng mật khẩu tạm
+- F1.4 Thêm, sửa, khóa, mở khóa, gỡ khóa tạm tài khoản; không tự khóa/hạ quyền, luôn còn ≥ 1 admin
+- F1.5 Gán vai trò viewer/researcher/admin; ma trận quyền mục 7 ở API
+<a id="xong-2"></a>
+- F2.1 Khai báo, sửa vùng; khóa tọa độ khi đã có dữ liệu
+- F2.3 Nhập CSV hai bước qua MinIO + hàng đợi; nhập lại không sinh dòng trùng
+- F2.4 Tiền xử lý khi nhập: loại sai định dạng, NaN/ô đất liền, ngoài khung, trùng; cảnh báo giá trị ngoài khoảng
+- F2.5 Bảng số đo theo tháng, thống kê min/max/TB/độ lệch chuẩn
+- F2.6 Phiên bản dữ liệu: tự kích hoạt bản đầu, kích hoạt/lưu trữ, xóa (chặn bản đang dùng)
+<a id="xong-3"></a>
+- F3.1 Sinh nút; F3.2 cạnh 4/8 hướng không vắt qua đất liền; F3.3 khoảng cách + trọng số theo tháng; F3.4 xem cạnh trên bản đồ, bậc TB, nút cô lập
+<a id="xong-6"></a>
+- F6.1 Chọn và hiển thị vùng, lưới 1.076 ô
+- F6.2 Bản đồ nhiệt độ, độ mặn theo tháng có chú giải
+- F6.6 Thanh trượt tháng, nút phát tự động (với API thật)
+
+<a id="xong-n1"></a>
+- N1 Lọc nhanh tháng gió mùa Đông Bắc (11-4) / Tây Nam (5-10) trên thanh thời gian
+
+Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng Playwright ngày 2026-12-04:
+
+### Giao diện (Bước 09, dữ liệu mẫu)
+
+- M1: đăng nhập, khóa tạm, đổi mật khẩu, bắt đổi mật khẩu, tài khoản, vai trò, nhật ký, phản hồi, chuông thông báo (S04, S15, S16, S17) - 🟡 phần còn lại ở 2.1
+
+- M2: vùng (xem khung trên bản đồ), chọn vùng làm việc ở mọi trang và chọn vùng ở trang công khai, nhập CSV, phiên bản dữ liệu, tải Copernicus (báo thiếu tài khoản), thống kê (S11, S12) - 🟡 phần còn lại ở 2.1, 2.3
+
+- M3: dựng mạng lưới, xem cạnh trên bản đồ (S13) - 🟡 phần còn lại ở 2.1
+
+<a id="xong-4"></a>
+- M4: cấu hình và chạy qua hàng đợi, k-distance, chạy hàng loạt + hủy, lịch sử + chi tiết, mẫu cấu hình, công bố có xác nhận thay (S05, S06, S07, S10, S14) - 🟡 phần còn lại ở 2.1
+
+<a id="xong-5"></a>
+- M5: chỉ số mỗi lần chạy, bảng + biểu đồ so sánh, ARI, xuất báo cáo (S03, S07, S08, S09) - 🟡 phần còn lại ở 2.1
+
+- M6: bản đồ nhiệt độ/độ mặn/cụm, chi tiết ô (phím mũi tên), thông tin cụm, thanh thời gian, hai bản đồ song song, vector dòng chảy, biểu đồ T-S, lọc mùa gió N1 (S01, S02) - 🟡 phần còn lại ở 2.1

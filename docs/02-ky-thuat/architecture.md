@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-07 · Đồng bộ tới commit: Backend `95c81c0` · Frontend `8a9fa73` · INfra `d694e78` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07)
+> Cập nhật: 2026-12-07 · Đồng bộ tới commit: Backend `47c864f` · Frontend `3c49de8` · INfra `d694e78` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -368,7 +368,8 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 |---|---|---|
 | `khdb:v1:grid:region:{id}` | Lưới gọn `[id,row,col,lat,lon]` + khung, tháng, miền giá trị ✅ | Đến khi nhập/kích hoạt/xóa phiên bản |
 | `khdb:v1:map:region:{id}:method:{m}:month:{yyyy-mm}` | Nhãn + tóm tắt cụm bản công bố | Đến khi công bố/hủy |
-| `khdb:v1:values:version:{id}:month:{yyyy-mm}` | Mảng T, S, uo, vo theo thứ tự ô ✅ | 24 giờ |
+| `khdb:v1:values:version:{id}:month:{yyyy-mm}` | Mảng T, S, uo, vo theo thứ tự ô, làm tròn để hiển thị (T, S 3 số lẻ) ✅ | 24 giờ |
+| `khdb:v1:values:version:{id}:month:{yyyy-mm}:exact` | Như trên nhưng giữ nguyên giá trị, dùng tính trọng số cạnh F3.3 (`GridService::values(..., exact: true)`) ✅ | 24 giờ |
 | `khdb:v1:import:version:{id}` | Trạng thái + báo cáo nhập (G6: không có cột) ✅ | Không hết hạn |
 | `khdb:v1:dataset:version:{id}:row_count`, `:months` | Số dòng, danh sách tháng ✅ | 1 giờ / 1 ngày |
 | `khdb:v1:network:{id}:build` | Trạng thái + thống kê dựng mạng ✅ | Không hết hạn |
@@ -465,3 +466,4 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-05 · Backend `6bde6da`..`ea3f774`, INfra `d694e78` · Đợt 1: Laravel 13 + Sanctum + l5-swagger, 8 bảng ERD, nhập CSV hai bước qua MinIO + hàng đợi, mạng lưới, API công khai lưới/giá trị; docker compose dev (MinIO bản fork pgsty); cổng thực tế vite 8888, nginx 8080, MinIO console 9001 · mục: §1-§4, §7-§10, §13, §14, §18, §20, §27
 - 2026-12-05 · quyết định: thêm vai trò `viewer` có tài khoản, không quyền nội bộ · lý do: yêu cầu Đợt 1 "mỗi vai trò một tài khoản" · mục: §8, §25 R2 · ⚠️ chờ xác nhận
 - 2026-12-07 · Backend `95c81c0`, Frontend `cd36ff0`..`8a9fa73` · thêm `GET /auth/session` công khai; giao diện gọi API thật cho Đợt 1, phần đợt sau báo 501; `VITE_TILE_URL` · mục: §1, §3, §7, §10, §13, §14, §21
+- 2026-12-07 · Backend `47c864f`, Frontend `7000561`..`3c49de8` · thêm khóa cache `values:...:exact`; trọng số F3.3 tính trên giá trị chưa làm tròn (lệch tối đa 0,052 trước khi sửa); `DatasetVersion::forgetDerivedCache()` xóa cả khóa mới; giao diện thích ứng điện thoại (N2, `src/styles/responsive.css`) · mục: §18

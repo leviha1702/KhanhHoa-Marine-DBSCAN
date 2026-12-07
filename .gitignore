@@ -24,3 +24,6 @@ __pycache__/
 # Hướng dẫn agent cục bộ, không công khai
 CLAUDE.md
 CLAUDE.local.md
+
+# Ảnh chụp, log do Playwright MCP sinh ra khi kiểm thử
+.playwright-mcp/

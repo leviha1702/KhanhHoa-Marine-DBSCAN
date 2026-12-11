@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-11 · Đồng bộ tới commit: Backend `5efa96c` · Frontend `addedd2` · INfra `d694e78` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5 đã code (2026-12-11)
+> Cập nhật: 2026-12-11 · Đồng bộ tới commit: Backend `637aad1` · Frontend `e183665` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -13,10 +13,10 @@
 | Thành phần | Vai trò | Trạng thái |
 |---|---|---|
 | SPA React | Trang công khai (bản đồ, so sánh) + khu nghiên cứu/quản trị | ✅ đủ 17 màn hình; Đợt 1 gọi API thật (`src/services/client.ts`), phần đợt sau báo "Chưa có ở Đợt 1"; vẫn chạy được với dữ liệu mẫu (`VITE_USE_MOCK=true`) |
-| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · 🔲 F1.6-F1.10, F2.2, F4.2, F4.6, F4.8, F4.9, F5.2-F5.5, F6.3-F6.9 |
-| Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · 🔲 `worker-batch`, scheduler |
+| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · 🔲 F1.6-F1.9, F2.2, F4.2, F4.8, F4.9, F5.2-F5.5, F6.3-F6.9 |
+| Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · 🔲 scheduler |
 | Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · 🔲 NetCDF → CSV (F2.2) |
-| MySQL 8.4 | 14 bảng theo ERD | ✅ 11/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels`) + bảng hệ thống framework (§9) · 🔲 3 bảng còn lại |
+| MySQL 8.4 | 14 bảng theo ERD | ✅ 12/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels` + Đ6: `notifications`) + bảng hệ thống framework (§9; `job_batches` dùng cho `Bus::batch` của F4.6) · 🔲 `config_templates`, `feedbacks` |
 | Redis 7 | Hàng đợi, cache, session, tiến độ lô, đếm đăng nhập sai | ✅ (trừ tiến độ lô 🔲) |
 | MinIO | Tệp NetCDF/CSV, ảnh phản hồi, báo cáo | ✅ CSV gốc `raw/{region}/{sha256}.csv` · 🔲 ảnh, báo cáo |
 | Nginx | Cửa vào duy nhất | ✅ dev :8080 → PHP-FPM (`INfra/nginx/default.conf`); dev giao diện qua Vite :8888 proxy `/api`, `/sanctum` |
@@ -51,12 +51,12 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 ├── app/Http/Controllers/Api/V1/          # ✅ Auth, User, Region, DatasetVersion, DataStats, Network, Public, Health, OpenApi (Swagger)
 ├── app/Http/Resources/ · Middleware/     # ✅ UserResource, RegionResource, DatasetVersionResource · EnsureUserIsActive
 ├── config/permissions.php                # ✅ ma trận quyền mục 7 → Gate (thay cho app/Policies/)
-├── app/Jobs/                             # ✅ ImportDatasetJob, BuildNetworkJob, RunDbscanJob · 🔲 ComputeAriJob, GenerateReportJob, DownloadCopernicusJob
+├── app/Jobs/                             # ✅ ImportDatasetJob, BuildNetworkJob, RunDbscanJob (lẻ + chế độ lô), FinalizeBatchJob (chỉ số cả lô, ARI, thông báo) · 🔲 GenerateReportJob, DownloadCopernicusJob
 ├── app/Services/Auth/ · Audit/           # ✅ LoginService (khóa tạm), AuditLogger
 ├── app/Services/Import/                  # ✅ CsvRowValidator, CsvReport, CsvImporter
 ├── app/Services/Grid/                    # ✅ GridService (lưới + giá trị tháng, cache), NetworkBuilder · 🔲 NeighborCache
 ├── app/Services/Dbscan/                  # ✅ DbscanService (ALGO_VERSION), NeighborStrategy, EuclideanNeighbors (F4.3, F4.4), NetworkNeighbors (F4.5, ε thích nghi), RunInputLoader
-├── app/Services/Metrics/                 # ✅ PythonMetricsClient (F5.1) · 🔲 AriCalculator
+├── app/Services/Metrics/                 # ✅ PythonMetricsClient (F5.1), AriCalculator (F5.4, khớp sklearn)
 ├── app/Services/Publication/             # 🔲
 ├── app/Models/                           # ✅ User, AuditLog, Region, DatasetVersion, Cell, Observation, GridNetwork, GridEdge, ClusteringRun, ClusterLabel
 ├── database/migrations/                  # ✅ 8 bảng ERD Đợt 1 + run_batches, clustering_runs, cluster_labels (Đ5) + personal_access_tokens, failed_jobs, job_batches
@@ -98,7 +98,7 @@ flowchart LR
     NGX["✅ Nginx :8080 dev / 🔲 :443 prod"]
     API["✅ app: Laravel 13 PHP-FPM"]
     WD["✅ worker<br/>queue default, maintenance"]
-    WB["🔲 worker-batch<br/>queue batch, 1-2 bản"]
+    WB["✅ worker-batch<br/>queue batch, BATCH_WORKERS bản"]
     SCH["🔲 scheduler"]
     PY["✅ Python 3.14<br/>metrics.py · 🔲 to_csv.py"]
     DB[("✅ MySQL 8.4")]
@@ -133,12 +133,12 @@ flowchart LR
 | Module | Trách nhiệm | Chức năng | Vị trí | Trạng thái |
 |---|---|---|---|---|
 | Auth & Users | Đăng nhập/đăng xuất, đổi mật khẩu, khóa tạm, tài khoản, vai trò, nhật ký | F1.1-F1.7 | `Api/V1/AuthController`, `UserController`, `Services/Auth/LoginService`, `config/permissions.php` · 🔲 `AuditLogController` | ✅ F1.1-F1.5 (ghi `audit_logs` đã có) · 🔲 F1.6 xem nhật ký, F1.7 |
-| Feedback & Notifications | Gửi/quản lý phản hồi, thông báo trong ứng dụng | F1.8-F1.10 | `FeedbackController`, `NotificationController` | 🔲 |
+| Feedback & Notifications | Gửi/quản lý phản hồi, thông báo trong ứng dụng | F1.8-F1.10 | `FeedbackController`, `NotificationController` | ✅ F1.10 (`NotificationController`, `Models/Notification`) · 🔲 F1.8, F1.9 |
 | Regions & Datasets | Vùng, nhập CSV, tiền xử lý, phiên bản dữ liệu, thống kê, tải Copernicus | F2.1-F2.6 | `RegionController`, `DatasetVersionController`, `DataStatsController`, `ImportDatasetJob`, `Services/Import` · 🔲 `DownloadCopernicusJob` | ✅ F2.1, F2.3-F2.6 · 🔲 F2.2 |
 | Grid Network | Sinh nút, cạnh, khoảng cách; danh sách láng giềng h bước | F3.1-F3.4 | `NetworkController`, `BuildNetworkJob`, `Services/Grid/NetworkBuilder` | ✅ F3.1-F3.4 · 🔲 danh sách láng giềng h bước (dùng ở F4.5) |
-| Clustering | Cấu hình, gợi ý tham số, 3 thuật toán, lô, lịch sử, mẫu cấu hình | F4.1-F4.7, F4.9 | `RunController`, `BatchController`, `TemplateController`, `RunDbscanJob`, `Services/Dbscan` | ✅ F4.1, F4.3-F4.5, F4.7 (`RunController`, `RunDbscanJob`, `Services/Dbscan`) · 🔲 F4.2, F4.6, F4.9 |
+| Clustering | Cấu hình, gợi ý tham số, 3 thuật toán, lô, lịch sử, mẫu cấu hình | F4.1-F4.7, F4.9 | `RunController`, `BatchController`, `TemplateController`, `RunDbscanJob`, `Services/Dbscan` | ✅ F4.1, F4.3-F4.5, F4.7 (`RunController`, `RunDbscanJob`, `Services/Dbscan`) · ✅ F4.6 (`BatchController`, `FinalizeBatchJob`, `Models/RunBatch`, `Services/Dbscan/RunParams`) · 🔲 F4.2, F4.9 |
 | Publication | Công bố/hủy công bố, cache bản công bố | F4.8 | `PublicationController`, `Services/Publication` | 🔲 |
-| Evaluation | Chỉ số F5.1 (Python), so sánh, ARI, báo cáo | F5.1-F5.5 | `ComparisonController`, `ReportController`, `Services/Metrics`, `ComputeAriJob`, `GenerateReportJob` | ✅ F5.1 (`PythonMetricsClient`, `python/metrics.py`) · 🔲 F5.2-F5.5 |
+| Evaluation | Chỉ số F5.1 (Python), so sánh, ARI, báo cáo | F5.1-F5.5 | `ComparisonController`, `ReportController`, `Services/Metrics`, `ComputeAriJob`, `GenerateReportJob` | ✅ F5.1 (`PythonMetricsClient`, `python/metrics.py`) · ✅ F5.4 phần tính trong lô (`AriCalculator`, `FinalizeBatchJob`; không có job ARI riêng) · 🔲 F5.2, F5.3, F5.4 trang, F5.5 |
 | Public & Map | API công khai cho bản đồ, so sánh; lọc mùa gió | F6.1-F6.9, F5.2-F5.3, N1 | `PublicController`, `Services/Grid/GridService` + `features/map`, `features/comparison` | ✅ F6.1, F6.2 · 🔲 F6.3-F6.9 |
 
 ## 6. Luồng request
@@ -174,7 +174,7 @@ Ràng buộc theo chủ sở hữu (service layer): researcher chỉ sửa/xóa 
 
 ## 9. Database
 
-✅ Đợt 1: `users`, `audit_logs`, `regions`, `dataset_versions`, `cells`, `observations`, `grid_networks`, `grid_edges` · ✅ Đ5: `run_batches`, `clustering_runs`, `cluster_labels` (`database/migrations/2026_12_11_000001_create_clustering_tables.php`; `clustering_runs.dataset_version_id` không CASCADE: xóa phiên bản phải xác nhận xóa lần chạy, F2.6) · 🔲 `config_templates`, `notifications`, `feedbacks`. MySQL 8.4, **đúng 14 bảng ERD mục 11** (chốt 2026-12-04, không thêm cột); `users.role` thêm giá trị ENUM `viewer` (§8). Bảng hệ thống của framework ngoài ERD: `personal_access_tokens` (Sanctum, token dev), `failed_jobs`, `job_batches`. Trạng thái nhập/dựng mạng không có cột → báo cáo lưu Redis (§18). Kiểu: tọa độ `DECIMAL(9,6)`, tháng `CHAR(7)`, chỉ số `DOUBLE`, số đo `FLOAT`. Cột chi tiết: [nghiệp vụ §11.3](../03-san-pham/nghiep-vu-phan-cum-bien-khanh-hoa.md#113-mức-vật-lý).
+✅ Đợt 1: `users`, `audit_logs`, `regions`, `dataset_versions`, `cells`, `observations`, `grid_networks`, `grid_edges` · ✅ Đ5: `run_batches`, `clustering_runs`, `cluster_labels` (`database/migrations/2026_12_11_000001_create_clustering_tables.php`; `clustering_runs.dataset_version_id` không CASCADE: xóa phiên bản phải xác nhận xóa lần chạy, F2.6) · ✅ Đ6: `notifications` (`2026_12_11_000002_create_notifications_table.php`, `idx_notifications_user_id_read_at`) · 🔲 `config_templates`, `feedbacks`. MySQL 8.4, **đúng 14 bảng ERD mục 11** (chốt 2026-12-04, không thêm cột); `users.role` thêm giá trị ENUM `viewer` (§8). Bảng hệ thống của framework ngoài ERD: `personal_access_tokens` (Sanctum, token dev), `failed_jobs`, `job_batches`. Trạng thái nhập/dựng mạng không có cột → báo cáo lưu Redis (§18). Kiểu: tọa độ `DECIMAL(9,6)`, tháng `CHAR(7)`, chỉ số `DOUBLE`, số đo `FLOAT`. Cột chi tiết: [nghiệp vụ §11.3](../03-san-pham/nghiep-vu-phan-cum-bien-khanh-hoa.md#113-mức-vật-lý).
 
 ```mermaid
 erDiagram
@@ -224,9 +224,10 @@ Cách dùng ERD không thêm cột:
 | Yêu cầu | Cách làm | Trạng thái |
 |---|---|---|
 | Một bản công bố mỗi (vùng, method, month) | Transaction + `SELECT ... FOR UPDATE` các lần chạy cùng vùng (join `dataset_versions`), method, month; bỏ cờ cũ, đặt cờ mới | 🔲 |
-| Dùng lại lần chạy trùng (10.2 #4) | So khớp `dataset_version_id, network_id, method, month, eps, min_pts, w_t, w_s, w_x`, `status = done` (chỉ mục `(dataset_version_id, method, month)`); đổi `ALGO_VERSION` thì không dùng lại lần chạy cũ (G1); baseline bỏ qua `w_x` khi so khớp (`RunController::store`) | ✅ lần chạy lẻ · 🔲 lô (Đ6) |
+| Dùng lại lần chạy trùng (10.2 #4) | So khớp `dataset_version_id, network_id, method, month, eps, min_pts, w_t, w_s, w_x`, `status = done` (chỉ mục `(dataset_version_id, method, month)`); đổi `ALGO_VERSION` thì không dùng lại lần chạy cũ (G1); baseline bỏ qua `w_x` khi so khớp (`Services/Dbscan/RunParams`) | ✅ lần chạy lẻ và lô |
 | ENUM `method` | `baseline`, `spatial`, `network`, `network_adaptive` (G4) | ✅ |
-| Số lần lỗi của lô | Đếm `clustering_runs` theo `batch_id`, `status = failed` | 🔲 |
+| Số lần lỗi của lô | Khi chạy: bộ đếm Redis `batch:{id}:failed`; khi xong: đếm `clustering_runs` theo `batch_id`, `status = failed` | ✅ |
+| Thông tin lô không có cột (G9) | Thuật toán, khoảng tháng, tham số (`w_x` cho F4.4, `w_x_network` cho F4.5), mạng lưới, lần chạy dùng lại, mã `Bus::batch` → Redis `batch:{id}:meta` (không TTL) | ✅ |
 | Tham số h của F4.5 | Thuộc `grid_networks.h`; chọn h = chọn mạng lưới | ✅ |
 | Khoảng cách kết hợp F4.5 (chốt 2026-12-11) | Ứng viên = ô đi được trong h bước trên mạng lưới; D(p, q) = √[(w_t·ΔzT)² + (w_s·ΔzS)² + (w_x·d_km/d₀)²], d₀ = trung vị `grid_edges.distance`; không dùng trọng số cạnh F3.3 (α, β, γ không có cột). ε thích nghi: ε_p = ε·clamp(k_p/trung vị, 0,5; 2), k_p = D tới ứng viên thứ MinPts − 1 (`NetworkNeighbors`) | ✅ |
 | Đặc trưng F4.3, F4.4 | z-score theo tháng (ddof 0) × trọng số: [w_t·zT, w_s·zS(, w_x·zLat, w_x·zLon)]; vòng mở rộng cụm chép `sklearn` `_dbscan_inner` nên nhãn khớp `DBSCAN(algorithm='brute')` | ✅ |
@@ -249,7 +250,7 @@ Cách dùng ERD không thêm cột:
 | Công bố | `POST /runs/{id}/publish`, `DELETE /runs/{id}/publish` | A |
 | Đánh giá | `GET /comparison`, `GET /stability`, `POST /runs/{id}/metrics`, `POST /reports`, `GET /reports/{id}/download` | R |
 | Quản trị | ✅ `GET/POST /users`, `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm) · 🔲 `POST /users/{id}/reset-password`; `GET /audit-logs`; `GET/PATCH /feedbacks` | A |
-| Thông báo | `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read` | R,A |
+| Thông báo | ✅ `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` (chỉ của mình) | R,A |
 | Hệ thống | ✅ `GET /health` (MySQL, Redis, MinIO; 503 khi lỗi); `/api/documentation` | Không |
 | Danh sách bổ sung (2026-12-04, giao diện cần) | `GET /regions/{id}/dataset-versions`, `GET /regions/{id}/networks`, `GET /dataset-versions/{id}/observations?month=&page=`, `GET /batches`, `GET /reports`, `POST /notifications/read-all` | như nhóm tương ứng |
 
@@ -288,9 +289,9 @@ sequenceDiagram
   W->>DB: UPDATE chỉ số, runtime_ms, status done | failed
 ```
 
-### 11.2 Chạy hàng loạt (F4.6) 🔲
+### 11.2 Chạy hàng loạt (F4.6) ✅
 
-`POST /batches` → kiểm tra người dùng chưa có lô `running` (409 nếu có) → tạo `run_batches` → với mỗi (tháng, thuật toán): dùng lại lần chạy trùng hoặc tạo `clustering_runs` + job vào hàng `batch` → bộ đếm Redis `khdb:v1:batch:{id}:progress` → `NeighborCache` giữ danh sách láng giềng trong worker → chỉ số gom theo nhóm lần chạy, gọi Python một lần mỗi nhóm → xong lô: cập nhật `run_batches.done_runs/status`, đẩy `ComputeAriJob`, tạo `notifications` (F1.10). Hủy lô: `status = cancelled`, job còn lại tự bỏ qua.
+✅ (`BatchController`, `FinalizeBatchJob`) `POST /batches` → kiểm tra người dùng chưa có lô `queued/running` (409 nếu có) → tạo `run_batches` → với mỗi (tháng, thuật toán): dùng lại lần chạy trùng (`RunParams::reusable`) hoặc tạo `clustering_runs` + `RunDbscanJob` chế độ lô → `Bus::batch` hàng `batch`, `allowFailures` → mỗi job chỉ ghi nhãn, tăng bộ đếm Redis `batch:{id}:done`/`failed` → `finally`: `FinalizeBatchJob` gom chỉ số F5.1 mọi lần chạy vào **một** lần gọi Python, tính `ari_prev_month` giữa tháng liền nhau (`AriCalculator`), cập nhật `run_batches.done_runs/status`, tạo `notifications` `batch_done` (F1.10). Hủy lô: hủy `Bus::batch`, xóa lần chạy còn `queued`, `status = cancelled`; lần chạy đã ghi nhãn vẫn được tính chỉ số. ~~`NeighborCache`~~ (bỏ, 2026-12-11: ứng viên h bước tính trong mỗi job chỉ mất vài ms với 1.076 ô). Nghiệm thu Dev: 180 lần chạy 23 s; lần chạy lẻ gửi giữa lô xong 1,8 s.
 
 ### 11.3 Công bố (F4.8) 🔲
 
@@ -309,13 +310,16 @@ flowchart TD
   Controllers --> Jobs
   Jobs --> Services
   Services --> Models
-  DbscanService --> Normalizer
-  DbscanService --> NeighborStrategies["Baseline / Spatial / Network Neighbors"]
-  NeighborStrategies --> NeighborCache
-  NeighborCache --> NetworkBuilder
+  DbscanService --> NeighborStrategies["EuclideanNeighbors (F4.3, F4.4) / NetworkNeighbors (F4.5)"]
+  NeighborStrategies --> NetworkBuilder["NetworkBuilder::haversineKm"]
+  RunInputLoader --> NeighborStrategies
+  RunDbscanJob --> RunInputLoader
   RunDbscanJob --> DbscanService
   RunDbscanJob --> PythonMetricsClient
-  ComputeAriJob --> AriCalculator
+  BatchController --> RunParams
+  RunController --> RunParams
+  FinalizeBatchJob --> PythonMetricsClient
+  FinalizeBatchJob --> AriCalculator
   PublishService --> Cache["Redis cache"]
   Models --> MySQL
 ```
@@ -347,7 +351,7 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | Backend | `KHDB_DEV_TOKENS` | Bật `POST /auth/token` (chỉ khi `APP_ENV` khác production) |
 | Backend | `SEED_ADMIN_PASSWORD`, `SEED_RESEARCHER_PASSWORD`, `SEED_VIEWER_PASSWORD` | Mật khẩu tài khoản thử của `DevAccountSeeder` (chỉ dev) |
 | Backend | `FRONTEND_URL`, `L5_SWAGGER_CONST_HOST`, `L5_SWAGGER_GENERATE_ALWAYS` | Origin giao diện; máy chủ hiển thị trong Swagger |
-| INfra | `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET` (✅) · `BATCH_WORKERS` (🔲) | Dịch vụ compose; compose truyền DB_*, REDIS_*, AWS_* vào Backend, ghi đè `.env` của Backend |
+| INfra | `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `BATCH_WORKERS` (✅) | Dịch vụ compose; compose truyền DB_*, REDIS_*, AWS_* vào Backend, ghi đè `.env` của Backend |
 | Frontend | `VITE_API_BASE_URL` | Mặc định `/api/v1` (cùng origin) |
 | Frontend | `VITE_USE_MOCK` | `false` = API thật (compose dev), khác = dữ liệu mẫu |
 | Frontend | `VITE_HOST`, `VITE_PROXY_TARGET` | Vite lắng nghe; đích proxy `/api`, `/sanctum` |
@@ -433,6 +437,7 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 | G5 | F4.3 lưu bộ nhớ đỉnh, thông báo lỗi | Không có cột | Ghi log kèm `run_id`; giao diện chỉ hiện "Lỗi" | ✅ log + Redis `run:{id}:meta` (`peak_memory_bytes`, `error`); API trả `peak_memory_bytes`, không trả chi tiết lỗi |
 | G6 | F2.1 mô tả vùng; F2.6 nguồn, ngày tải | Không có cột | Ngày nhập = `created_at`; nguồn ghi trong `code`; bỏ mô tả vùng; trạng thái/báo cáo nhập lưu Redis | ✅ |
 | G7 | F2.4 chọn z-score hoặc min-max | Không có cột | Cố định z-score; lưu lựa chọn trong `config_templates.params` nếu cần | ✅ z-score trong trọng số F3.3 và đặc trưng F4.3-F4.5 |
+| G9 | F4.6 lô: thuật toán, khoảng tháng, tham số, lần chạy dùng lại, số lỗi | `run_batches` chỉ có `total_runs`, `done_runs`, `status` | Redis `batch:{id}:meta` + bộ đếm `batch:{id}:done`/`failed` (không TTL, AOF); số lỗi cuối cùng đếm lại từ `clustering_runs` | ✅ |
 | G8 | F4.8 một bản công bố | Không có ràng buộc CSDL | Chỉ kiểm ở tầng ứng dụng (transaction + khóa dòng) | 🔲 |
 | R1 | l5-swagger với Laravel 13 | ~~Chưa kiểm tra~~ | l5-swagger 12.0.1 chạy với Laravel 13.45 (đóng 2026-12-05) | ✅ |
 | R2 | Vai trò `viewer` có tài khoản | Lệch bản chốt §8 (2 vai trò) | Theo yêu cầu Đợt 1; `viewer` không có quyền nội bộ | ⚠️ chờ xác nhận với giảng viên |
@@ -448,7 +453,7 @@ Sau v1: thêm cột cho G1-G3 nếu giảng viên yêu cầu tái lập chặt; 
 |---|---|---|
 | nginx | nginx:1.27-alpine (dev: chỉ API) | 8080 |
 | app | Backend stage dev (php:8.4-fpm-alpine) | - |
-| worker (✅ hàng default, maintenance) · worker-batch, scheduler (🔲) | Backend stage dev | - |
+| worker (✅ hàng default, maintenance) · worker-batch (✅ hàng batch) · scheduler (🔲) | Backend stage dev | - |
 | mysql | mysql:8.4 | 3307 |
 | redis | redis:7-alpine | 6380 |
 | minio, minio-init | pgsty/minio, pgsty/mc | 9010 (S3), 9001 (console) |
@@ -474,3 +479,4 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-07 · Backend `47c864f`, Frontend `7000561`..`3c49de8` · thêm khóa cache `values:...:exact`; trọng số F3.3 tính trên giá trị chưa làm tròn (lệch tối đa 0,052 trước khi sửa); `DatasetVersion::forgetDerivedCache()` xóa cả khóa mới; giao diện thích ứng điện thoại (N2, `src/styles/responsive.css`) · mục: §18
 - 2026-12-11 · Backend `2a2fd7f`..`5efa96c`, Frontend `addedd2` · Đ5: bảng `run_batches`, `clustering_runs`, `cluster_labels`; `DbscanService` + 3 cách tìm lân cận (khớp sklearn); quyết định D(p, q) và ε thích nghi của F4.5; `RunDbscanJob` hàng `default`; `python/metrics.py` + Python trong image; API `/runs`; F2.6 xác nhận xóa lần chạy phụ thuộc; biến `KHDB_PYTHON_BIN` · mục: §1-§5, §9, §10, §14, §15, §21, §25
 - 2026-12-11 · quyết định: D(p, q) = √[(w_t·ΔzT)² + (w_s·ΔzS)² + (w_x·d_km/d₀)²] trên ứng viên h bước; ε thích nghi kẹp [0,5; 2]; chỉ số F5.1 đo trên (zT, zS) và lưới kề 4 hướng cho mọi phương pháp · lý do: tái lập đủ từ các cột ERD, so sánh được giữa 3 phương pháp · ✅
+- 2026-12-11 · Backend `e683921`..`637aad1`, Frontend `e183665`, INfra `5d1314e` · Đ6: bảng `notifications` + API (F1.10); `AriCalculator` (F5.4); `/batches` + `Bus::batch` hàng `batch` + `FinalizeBatchJob` (F4.6, chỉ số gom một lần gọi Python, ARI, thông báo); service `worker-batch`, biến `BATCH_WORKERS`; `retry_after` 960 s; lô dùng `w_x_network` riêng cho F4.5; bỏ `NeighborCache`, `ComputeAriJob` (gộp vào `FinalizeBatchJob`) · mục: §1, §3, §4, §5, §9, §10, §11.2, §14, §20, §25 G9, §27

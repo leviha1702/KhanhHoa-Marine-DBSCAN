@@ -1,6 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-11 · Phiên bản mới nhất: chưa gắn tag (Đ5 đã push: Backend `5efa96c`, Frontend `addedd2`; INfra `d694e78`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-11 · Phiên bản mới nhất: chưa gắn tag (Đ6 đã push: Backend `637aad1`, Frontend `e183665`, INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đ6 (2026-12-11):** chạy hàng loạt trên hàng đợi riêng, thông báo trong ứng dụng, ARI trong lô: F4.6, F1.10, F5.4 (job) ([chi tiết](#xong-d6)).
 >
 > **Đ5 (2026-12-11):** 3 thuật toán DBSCAN tự cài + chạy lẻ qua hàng đợi + chỉ số Python: F4.1, F4.3-F4.5, F4.7, F5.1 ([chi tiết](#xong-d5)).
 >
@@ -19,11 +21,11 @@
 | Module | App | Trạng thái | Còn lại |
 |---|---|---|---|
 | M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); còn compose prod, sao lưu, triển khai (Đ13) |
-| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); còn F1.6-F1.10 (Đ6, Đ10, Đ11) |
+| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); còn F1.6-F1.9 (Đ10, Đ11) |
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
-| M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); còn F4.2, F4.6, F4.8, F4.9 (Đ6, Đ8, Đ9) |
-| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); còn F5.2-F5.5 (Đ6, Đ7, Đ10) |
+| M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); còn F4.2, F4.8, F4.9 (Đ8, Đ9) |
+| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); còn F5.2, F5.3, trang F5.4, F5.5 (Đ7, Đ10) |
 | M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); còn F6.3-F6.5, F6.7-F6.9 (Đ8, Đ9, Đ11) |
 
 | Tính năng mới | Xong | Còn lại |
@@ -41,14 +43,12 @@
 | M1 | F1.7 | Đặt lại mật khẩu tạm, bắt đổi lần sau (⚠️ G2) | QT | Should | Đ10 | 🟡 |
 | M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | 🟡 |
 | M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | 🟡 |
-| M1 | F1.10 | Thông báo trong ứng dụng (chuông) | NC, QT | Should | Đ6 | 🟡 |
 | M4 | F4.2 | Gợi ý tham số bằng đồ thị k-distance | NC | Should | Đ9 | 🟡 |
-| M4 | F4.6 | Chạy hàng loạt nhiều tháng × thuật toán qua hàng `batch` | NC | Must | Đ6 | 🟡 |
 | M4 | F4.8 | Công bố/hủy công bố, mỗi (vùng, thuật toán, tháng) một bản | QT | Must | Đ8 | 🟡 |
 | M4 | F4.9 | Quản lý mẫu cấu hình | NC | Should | Đ9 | 🟡 |
 | M5 | F5.2 | Bảng so sánh 3 phương pháp | NC, CK | Must | Đ7 | 🟡 |
 | M5 | F5.3 | Biểu đồ so sánh đường/cột | NC, CK | Must | Đ7 | 🟡 |
-| M5 | F5.4 | ARI giữa các tháng liền nhau | NC | Must | Đ6 (job), Đ7 (trang) | 🟡 |
+| M5 | F5.4 | ARI giữa các tháng liền nhau: phần tính trong lô [xong](#xong-d6); còn trang S08 | NC | Must | Đ7 (trang) | 🟡 |
 | M5 | F5.5 | Xuất CSV, Excel, PNG, PDF | NC | Should | Đ10 | 🟡 |
 | M6 | F6.3 | Bản đồ cụm, nhiễu màu xám | CK | Must | Đ8 | 🟡 |
 | M6 | F6.4 | Chi tiết ô lưới | CK | Must | Đ8 | 🟡 |
@@ -87,7 +87,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ3](#d3) | 11-13/12 | S01 | F6.1, F6.2, F6.6, N1 | Đ2 | ✅ |
 | [Đ4](#d4) | 14-15/12 | S13 | F3.1-F3.3 | Đ2 | ✅ (`NeighborCache` chuyển sang Đ5) |
 | [Đ5](#d5) | 15-18/12 | S05, S07 | F4.1, F4.3-F4.5, F4.7, F5.1 | Đ4 | ✅ xong sớm 11/12 ([xong](#xong-d5)) |
-| [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | 🟡 |
+| [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | ✅ xong sớm 11/12 ([xong](#xong-d6)) |
 | [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | 🟡 |
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | 🟡 |
 | [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | 🟡 F2.5, F3.4 xong sớm ở Đợt 1 |
@@ -208,6 +208,16 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N3**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
+
+<a id="xong-d6"></a>
+### Đ6 - chạy hàng loạt và thông báo (2026-12-11, chưa gắn tag)
+
+Kiểm chứng: PHPUnit 102/102, Playwright Chromium trên Dev (tạo lô, tiến độ, thông báo trên chuông); nghiệm thu lô 60 tháng × 3 thuật toán (180 lần chạy): xong 23 s (≤ 20 phút), 0 lỗi; lần chạy lẻ gửi giữa lô xong 1,8 s; lô thứ hai cùng cấu hình dùng lại 120 lần chạy, xong 8 s.
+
+- F4.6 Chạy hàng loạt: dải tháng × thuật toán, hàng đợi riêng `batch` (`worker-batch`), mỗi người một lô đang chạy, dùng lại lần chạy trùng, gom chỉ số một lần gọi Python, tiến độ bộ đếm Redis, hủy lô (Backend `25e4bda`, `637aad1`; INfra `5d1314e`; Frontend `e183665`)
+- F1.10 Thông báo trong ứng dụng: chuông + trang thông báo; lô xong (`batch_done`), lần chạy lẻ lỗi (`run_failed`) (Backend `e683921`)
+- F5.4 phần tính: ARI giữa tháng liền nhau bằng PHP khớp sklearn, tính khi lô xong (Backend `355d8b8`) - 🟡 trang S08 ở Đ7
+- Sửa trong lúc nghiệm thu: lô dùng `w_x` cho DBSCAN có không gian, `w_x_network` riêng cho DBSCAN cải tiến (trước đó 60 lần F4.5 ra 100% nhiễu)
 
 <a id="xong-d5"></a>
 ### Đ5 - ba thuật toán và chạy lẻ (2026-12-11, chưa gắn tag)

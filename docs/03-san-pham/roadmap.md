@@ -32,6 +32,10 @@
 |---|---|---|
 | N1 | 1/1 ✅ [xong](#xong-n1) | - |
 | N2 | 1/1 ✅ [xong](#xong-n2) | - |
+| N3 | 0/1 ⬜ | [N3](#n3) (Đ13) |
+| N4 | 0/1 ⬜ | [N4](#n4) (Đ13) |
+| N5 | 0/1 ⬜ | [N5](#n5) (Đ13) |
+| N6 | 0/1 ⬜ | [N6](#n6) (Đ13) |
 
 ## 2. Việc cần làm
 
@@ -63,6 +67,10 @@
 |---|---|---|---|---|
 | <a id="n1"></a>N1 | Lọc nhanh nhóm tháng mùa gió Đông Bắc / Tây Nam trên thanh thời gian bản đồ (không đổi ERD; ranh giới tháng chờ giảng viên xác nhận) | CK | Đ3 | ✅ [xong](#xong-n1) |
 | <a id="n2"></a>N2 | Giao diện thích ứng điện thoại, máy tính bảng: không tràn ngang 320-1920 px, vùng chạm đủ lớn trên màn cảm ứng, chiều cao theo phần nhìn thấy (dvh), chừa tai thỏ | HT | Đợt 1 | ✅ [xong](#xong-n2) |
+| <a id="n3"></a>N3 | Nginx Prod: nén gzip/brotli cho API JSON và tệp tĩnh; cache dài (`Cache-Control: immutable`) cho tệp build có hash của giao diện | HT | Đ13 | ⬜ |
+| <a id="n4"></a>N4 | PHP Prod: bật opcache (không kiểm lại tệp), `php artisan config:cache`, `route:cache`; đo p95 API trước/sau | HT | Đ13 | ⬜ |
+| <a id="n5"></a>N5 | Redis Prod: đặt `maxmemory` và chính sách xóa khóa có TTL khi đầy (`volatile-lru`), giữ khóa không TTL (G1, G2, G9) và AOF | HT | Đ13 | ⬜ |
+| <a id="n6"></a>N6 | Theo dõi hàng đợi: độ dài hàng `default`, `batch`, `maintenance`, job lỗi (`failed_jobs`), thời gian chờ; xem được ở trang quản trị hoặc Laravel Horizon | QT | Đ13 | ⬜ |
 
 ### 2.3 Cần credential 🔑
 
@@ -94,7 +102,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | 🟡 |
 | [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
-| [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng, Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | ⬜ |
+| [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng + [N3](#n3)-[N6](#n6), Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | ⬜ |
 
 Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi đến Đ9, Đ10. 01/01 nghỉ.
 
@@ -202,10 +210,11 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 ### Đ13 - Hiệu năng, sao lưu, bàn giao (Bước 14, 17)
 
 - Kịch bản lô 180 lần + tải song song trang công khai, trang so sánh; sao lưu và khôi phục thử MySQL; tag `v1.0.0` cho Backend và Frontend; triển khai khi có VPS 🔑.
+- Tối ưu khi lên Prod: [N3](#n3) nén + cache tệp tĩnh, [N4](#n4) opcache + cache cấu hình Laravel, [N5](#n5) giới hạn bộ nhớ Redis, [N6](#n6) theo dõi hàng đợi; đo trước/sau.
 
 ## 4. Cách thêm tính năng
 
-Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N3**). Cần tài khoản/hạ tầng ngoài → 2.3.
+Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N7**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
 

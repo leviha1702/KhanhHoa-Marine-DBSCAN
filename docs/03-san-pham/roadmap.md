@@ -1,6 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-07 · Phiên bản mới nhất: chưa gắn tag (Đợt 1 đã push: Backend `47c864f`, Frontend `3c49de8`, INfra `d694e78`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-11 · Phiên bản mới nhất: chưa gắn tag (Đ5 đã push: Backend `5efa96c`, Frontend `addedd2`; INfra `d694e78`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đ5 (2026-12-11):** 3 thuật toán DBSCAN tự cài + chạy lẻ qua hàng đợi + chỉ số Python: F4.1, F4.3-F4.5, F4.7, F5.1 ([chi tiết](#xong-d5)).
 >
 > **Đợt 1 (2026-12-07):** backend + API thật cho F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1, F6.2; kiểm chứng bằng PHPUnit (54 test) và Playwright theo từng vai trò. Báo cáo: [kiểm thử Đợt 1](../02-ky-thuat/kiem-thu-dot-1.md), [kiểm tra kết nối và tích hợp](../02-ky-thuat/kiem-tra-tich-hop-dot-1.md).
 >
@@ -19,9 +21,9 @@
 | M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); còn compose prod, sao lưu, triển khai (Đ13) |
 | M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); còn F1.6-F1.10 (Đ6, Đ10, Đ11) |
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
-| M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); danh sách láng giềng h bước làm cùng F4.5 ở Đ5) |
-| M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); còn DbscanService PHP, hàng đợi F4.1-F4.9 (Đ5, Đ6, Đ8, Đ9) |
-| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); còn Python chỉ số, ARI, báo cáo thật (Đ5, Đ7, Đ10) |
+| M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
+| M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); còn F4.2, F4.6, F4.8, F4.9 (Đ6, Đ8, Đ9) |
+| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); còn F5.2-F5.5 (Đ6, Đ7, Đ10) |
 | M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); còn F6.3-F6.5, F6.7-F6.9 (Đ8, Đ9, Đ11) |
 
 | Tính năng mới | Xong | Còn lại |
@@ -40,16 +42,10 @@
 | M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | 🟡 |
 | M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | 🟡 |
 | M1 | F1.10 | Thông báo trong ứng dụng (chuông) | NC, QT | Should | Đ6 | 🟡 |
-| M4 | F4.1 | Cấu hình vùng, tháng, thuật toán, ε, MinPts, trọng số | NC | Must | Đ5 | 🟡 |
 | M4 | F4.2 | Gợi ý tham số bằng đồ thị k-distance | NC | Should | Đ9 | 🟡 |
-| M4 | F4.3 | Chạy DBSCAN nền (khớp sklearn) | NC | Must | Đ5 | 🟡 |
-| M4 | F4.4 | Chạy DBSCAN có không gian (khớp sklearn) | NC | Must | Đ5 | 🟡 |
-| M4 | F4.5 | Chạy DBSCAN cải tiến trên mạng lưới (⚠️ G4 ε thích nghi) | NC | Must | Đ5 | 🟡 |
 | M4 | F4.6 | Chạy hàng loạt nhiều tháng × thuật toán qua hàng `batch` | NC | Must | Đ6 | 🟡 |
-| M4 | F4.7 | Lịch sử lần chạy: lọc, xem, chạy lại, xóa (v1 không có ghi chú/gắn nhãn, G3) | NC | Must | Đ5 | 🟡 |
 | M4 | F4.8 | Công bố/hủy công bố, mỗi (vùng, thuật toán, tháng) một bản | QT | Must | Đ8 | 🟡 |
 | M4 | F4.9 | Quản lý mẫu cấu hình | NC | Should | Đ9 | 🟡 |
-| M5 | F5.1 | Tính chỉ số sau mỗi lần chạy (Python) | NC | Must | Đ5 | 🟡 |
 | M5 | F5.2 | Bảng so sánh 3 phương pháp | NC, CK | Must | Đ7 | 🟡 |
 | M5 | F5.3 | Biểu đồ so sánh đường/cột | NC, CK | Must | Đ7 | 🟡 |
 | M5 | F5.4 | ARI giữa các tháng liền nhau | NC | Must | Đ6 (job), Đ7 (trang) | 🟡 |
@@ -90,7 +86,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ2](#d2) | 09-11/12 | S12 | F2.1, F2.3, F2.4, F2.6 | Đ1 | ✅ |
 | [Đ3](#d3) | 11-13/12 | S01 | F6.1, F6.2, F6.6, N1 | Đ2 | ✅ |
 | [Đ4](#d4) | 14-15/12 | S13 | F3.1-F3.3 | Đ2 | ✅ (`NeighborCache` chuyển sang Đ5) |
-| [Đ5](#d5) | 15-18/12 | S05, S07 | F4.1, F4.3-F4.5, F4.7, F5.1 | Đ4 | 🟡 |
+| [Đ5](#d5) | 15-18/12 | S05, S07 | F4.1, F4.3-F4.5, F4.7, F5.1 | Đ4 | ✅ xong sớm 11/12 ([xong](#xong-d5)) |
 | [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | 🟡 |
 | [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | 🟡 |
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | 🟡 |
@@ -212,6 +208,18 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N3**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
+
+<a id="xong-d5"></a>
+### Đ5 - ba thuật toán và chạy lẻ (2026-12-11, chưa gắn tag)
+
+Kiểm chứng: PHPUnit 89/89 (gồm 5 fixture sklearn trên dữ liệu thật khớp nhãn 100%), Playwright Chromium 32/32 trên Dev; nghiệm thu 07/2023 (1.076 ô): mỗi biến thể 3,4-3,7 s kể cả chỉ số (≤ 10 s), ghi nhãn 15-30 ms (≤ 0,5 s).
+
+- F4.1 Cấu hình: phiên bản dữ liệu, tháng, thuật toán, ε > 0, MinPts nguyên ≥ 2, trọng số ≥ 0; F4.5 bắt buộc mạng lưới sẵn sàng cùng vùng (Backend `0ec5a94`, Frontend `addedd2`)
+- F4.3 DBSCAN nền, F4.4 DBSCAN có không gian: tự cài, nhãn khớp `sklearn.cluster.DBSCAN` (Backend `c0f4872`)
+- F4.5 DBSCAN cải tiến trên mạng lưới: ứng viên h bước, D(p, q) gồm T, S, khoảng cách; biến thể ε thích nghi `network_adaptive` (G4); cụm liền khối (số mảnh = 1 trên 07/2023)
+- F4.7 Lịch sử lần chạy: lọc, xem chi tiết + bản đồ cụm, chạy lại (chép cấu hình), xóa lần chạy của mình; dùng lại lần chạy trùng tham số (10.2 #4) - không có ghi chú/gắn nhãn (G3)
+- F5.1 Chỉ số sau mỗi lần chạy bằng Python: số cụm, tỷ lệ nhiễu, Silhouette, Davies-Bouldin, số mảnh không gian (Backend `91946ae`) - 🟡 "tính lại chỉ số" theo yêu cầu ở đợt sau
+- F2.6 bổ sung: xóa phiên bản có lần chạy phụ thuộc phải xác nhận, có bản công bố thì chặn (Backend `5efa96c`)
 
 ### Đợt 1 - backend và API thật (2026-12-07, chưa gắn tag)
 

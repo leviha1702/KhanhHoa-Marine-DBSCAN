@@ -1,6 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-11 · Phiên bản mới nhất: chưa gắn tag (Đ6 đã push: Backend `637aad1`, Frontend `e183665`, INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-12 · Phiên bản mới nhất: chưa gắn tag (Đ7 đã push: Backend `55ad1ac`, Frontend `27c7386`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đ7 (2026-12-12):** so sánh 3 phương pháp (bảng + biểu đồ) và độ ổn định ARI trên một lô, chỉ đọc chỉ số đã lưu: F5.2, F5.3, F5.4 ([chi tiết](#xong-d7)).
 >
 > **Đ6 (2026-12-11):** chạy hàng loạt trên hàng đợi riêng, thông báo trong ứng dụng, ARI trong lô: F4.6, F1.10, F5.4 (job) ([chi tiết](#xong-d6)).
 >
@@ -25,7 +27,7 @@
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
 | M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); còn F4.2, F4.8, F4.9 (Đ8, Đ9) |
-| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); còn F5.2, F5.3, trang F5.4, F5.5 (Đ7, Đ10) |
+| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); F5.2-F5.4 [xong](#xong-d7); còn F5.5 (Đ10) |
 | M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); còn F6.3-F6.5, F6.7-F6.9 (Đ8, Đ9, Đ11) |
 
 | Tính năng mới | Xong | Còn lại |
@@ -50,9 +52,6 @@
 | M4 | F4.2 | Gợi ý tham số bằng đồ thị k-distance | NC | Should | Đ9 | 🟡 |
 | M4 | F4.8 | Công bố/hủy công bố, mỗi (vùng, thuật toán, tháng) một bản | QT | Must | Đ8 | 🟡 |
 | M4 | F4.9 | Quản lý mẫu cấu hình | NC | Should | Đ9 | 🟡 |
-| M5 | F5.2 | Bảng so sánh 3 phương pháp | NC, CK | Must | Đ7 | 🟡 |
-| M5 | F5.3 | Biểu đồ so sánh đường/cột | NC, CK | Must | Đ7 | 🟡 |
-| M5 | F5.4 | ARI giữa các tháng liền nhau: phần tính trong lô [xong](#xong-d6); còn trang S08 | NC | Must | Đ7 (trang) | 🟡 |
 | M5 | F5.5 | Xuất CSV, Excel, PNG, PDF | NC | Should | Đ10 | 🟡 |
 | M6 | F6.3 | Bản đồ cụm, nhiễu màu xám | CK | Must | Đ8 | 🟡 |
 | M6 | F6.4 | Chi tiết ô lưới | CK | Must | Đ8 | 🟡 |
@@ -96,7 +95,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ4](#d4) | 14-15/12 | S13 | F3.1-F3.3 | Đ2 | ✅ (`NeighborCache` chuyển sang Đ5) |
 | [Đ5](#d5) | 15-18/12 | S05, S07 | F4.1, F4.3-F4.5, F4.7, F5.1 | Đ4 | ✅ xong sớm 11/12 ([xong](#xong-d5)) |
 | [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | ✅ xong sớm 11/12 ([xong](#xong-d6)) |
-| [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | 🟡 |
+| [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | ✅ xong sớm 12/12 ([xong](#xong-d7)) |
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | 🟡 |
 | [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | 🟡 F2.5, F3.4 xong sớm ở Đợt 1 |
 | [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | 🟡 |
@@ -217,6 +216,16 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N7**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
+
+<a id="xong-d7"></a>
+### Đ7 - so sánh và độ ổn định (2026-12-12, chưa gắn tag)
+
+Kiểm chứng: PHPUnit 108/108 (gồm kiểm không gọi Python, không tạo lần chạy khi xem), Playwright Chromium 35/35 trên Dev; API so sánh, ổn định ≤ 82 ms với lô 180 lần chạy (mục tiêu trang ≤ 1 s).
+
+- F5.2 Bảng so sánh: trung bình từng chỉ số theo phương pháp trên một lô (tập so sánh, mặc định lô xong gần nhất), tô đậm giá trị tốt nhất (Backend `55ad1ac`, Frontend `27c7386`)
+- F5.3 Biểu đồ: đường theo tháng + cột trung bình, một lần gọi API cho cả khoảng tháng
+- F5.4 Độ ổn định: ARI đã lưu theo tháng, ngưỡng thay đổi mạnh, mở bản đồ cụm của tháng đó
+- So sánh công khai `/public/regions/{id}/comparison` chỉ đọc bản công bố, cache Redis - 🟡 có dữ liệu khi công bố (F4.8, Đ8)
 
 <a id="xong-d6"></a>
 ### Đ6 - chạy hàng loạt và thông báo (2026-12-11, chưa gắn tag)

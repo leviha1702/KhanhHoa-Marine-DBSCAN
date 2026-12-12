@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-11 · Đồng bộ tới commit: Backend `637aad1` · Frontend `e183665` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11)
+> Cập nhật: 2026-12-12 · Đồng bộ tới commit: Backend `55ad1ac` · Frontend `27c7386` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7 đã code (2026-12-12)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -13,7 +13,7 @@
 | Thành phần | Vai trò | Trạng thái |
 |---|---|---|
 | SPA React | Trang công khai (bản đồ, so sánh) + khu nghiên cứu/quản trị | ✅ đủ 17 màn hình; Đợt 1 gọi API thật (`src/services/client.ts`), phần đợt sau báo "Chưa có ở Đợt 1"; vẫn chạy được với dữ liệu mẫu (`VITE_USE_MOCK=true`) |
-| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · 🔲 F1.6-F1.9, F2.2, F4.2, F4.8, F4.9, F5.2-F5.5, F6.3-F6.9 |
+| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · 🔲 F1.6-F1.9, F2.2, F4.2, F4.8, F4.9, F5.5, F6.3-F6.9 |
 | Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · 🔲 scheduler |
 | Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · 🔲 NetCDF → CSV (F2.2) |
 | MySQL 8.4 | 14 bảng theo ERD | ✅ 12/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels` + Đ6: `notifications`) + bảng hệ thống framework (§9; `job_batches` dùng cho `Bus::batch` của F4.6) · 🔲 `config_templates`, `feedbacks` |
@@ -57,6 +57,7 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 ├── app/Services/Grid/                    # ✅ GridService (lưới + giá trị tháng, cache), NetworkBuilder · 🔲 NeighborCache
 ├── app/Services/Dbscan/                  # ✅ DbscanService (ALGO_VERSION), NeighborStrategy, EuclideanNeighbors (F4.3, F4.4), NetworkNeighbors (F4.5, ε thích nghi), RunInputLoader
 ├── app/Services/Metrics/                 # ✅ PythonMetricsClient (F5.1), AriCalculator (F5.4, khớp sklearn)
+├── app/Services/Evaluation/              # ✅ ComparisonService (F5.2-F5.4: tập so sánh theo lô, bảng tổng hợp, chuỗi tháng, ARI đã lưu)
 ├── app/Services/Publication/             # 🔲
 ├── app/Models/                           # ✅ User, AuditLog, Region, DatasetVersion, Cell, Observation, GridNetwork, GridEdge, ClusteringRun, ClusterLabel
 ├── database/migrations/                  # ✅ 8 bảng ERD Đợt 1 + run_batches, clustering_runs, cluster_labels (Đ5) + personal_access_tokens, failed_jobs, job_batches
@@ -138,7 +139,7 @@ flowchart LR
 | Grid Network | Sinh nút, cạnh, khoảng cách; danh sách láng giềng h bước | F3.1-F3.4 | `NetworkController`, `BuildNetworkJob`, `Services/Grid/NetworkBuilder` | ✅ F3.1-F3.4 · 🔲 danh sách láng giềng h bước (dùng ở F4.5) |
 | Clustering | Cấu hình, gợi ý tham số, 3 thuật toán, lô, lịch sử, mẫu cấu hình | F4.1-F4.7, F4.9 | `RunController`, `BatchController`, `TemplateController`, `RunDbscanJob`, `Services/Dbscan` | ✅ F4.1, F4.3-F4.5, F4.7 (`RunController`, `RunDbscanJob`, `Services/Dbscan`) · ✅ F4.6 (`BatchController`, `FinalizeBatchJob`, `Models/RunBatch`, `Services/Dbscan/RunParams`) · 🔲 F4.2, F4.9 |
 | Publication | Công bố/hủy công bố, cache bản công bố | F4.8 | `PublicationController`, `Services/Publication` | 🔲 |
-| Evaluation | Chỉ số F5.1 (Python), so sánh, ARI, báo cáo | F5.1-F5.5 | `ComparisonController`, `ReportController`, `Services/Metrics`, `ComputeAriJob`, `GenerateReportJob` | ✅ F5.1 (`PythonMetricsClient`, `python/metrics.py`) · ✅ F5.4 phần tính trong lô (`AriCalculator`, `FinalizeBatchJob`; không có job ARI riêng) · 🔲 F5.2, F5.3, F5.4 trang, F5.5 |
+| Evaluation | Chỉ số F5.1 (Python), so sánh, ARI, báo cáo | F5.1-F5.5 | `ComparisonController`, `ReportController`, `Services/Metrics`, `ComputeAriJob`, `GenerateReportJob` | ✅ F5.1 (`PythonMetricsClient`, `python/metrics.py`) · ✅ F5.4 phần tính trong lô (`AriCalculator`, `FinalizeBatchJob`; không có job ARI riêng) · ✅ F5.2-F5.4 (`ComparisonController`, `Services/Evaluation/ComparisonService`) · 🔲 F5.5 |
 | Public & Map | API công khai cho bản đồ, so sánh; lọc mùa gió | F6.1-F6.9, F5.2-F5.3, N1 | `PublicController`, `Services/Grid/GridService` + `features/map`, `features/comparison` | ✅ F6.1, F6.2 · 🔲 F6.3-F6.9 |
 
 ## 6. Luồng request
@@ -227,6 +228,7 @@ Cách dùng ERD không thêm cột:
 | Dùng lại lần chạy trùng (10.2 #4) | So khớp `dataset_version_id, network_id, method, month, eps, min_pts, w_t, w_s, w_x`, `status = done` (chỉ mục `(dataset_version_id, method, month)`); đổi `ALGO_VERSION` thì không dùng lại lần chạy cũ (G1); baseline bỏ qua `w_x` khi so khớp (`Services/Dbscan/RunParams`) | ✅ lần chạy lẻ và lô |
 | ENUM `method` | `baseline`, `spatial`, `network`, `network_adaptive` (G4) | ✅ |
 | Số lần lỗi của lô | Khi chạy: bộ đếm Redis `batch:{id}:failed`; khi xong: đếm `clustering_runs` theo `batch_id`, `status = failed` | ✅ |
+| Tập so sánh F5.2-F5.4 (chốt 2026-12-12) | Các lần chạy `done` của một lô (`batch_id`) + lần chạy dùng lại (`batch:{id}:meta.reused_run_ids`); mặc định lô `done/cancelled` gần nhất của phiên bản dữ liệu; bảng = một truy vấn `AVG ... GROUP BY method`. Công khai: mọi lần chạy `is_published` của vùng | ✅ |
 | Thông tin lô không có cột (G9) | Thuật toán, khoảng tháng, tham số (`w_x` cho F4.4, `w_x_network` cho F4.5), mạng lưới, lần chạy dùng lại, mã `Bus::batch` → Redis `batch:{id}:meta` (không TTL) | ✅ |
 | Tham số h của F4.5 | Thuộc `grid_networks.h`; chọn h = chọn mạng lưới | ✅ |
 | Khoảng cách kết hợp F4.5 (chốt 2026-12-11) | Ứng viên = ô đi được trong h bước trên mạng lưới; D(p, q) = √[(w_t·ΔzT)² + (w_s·ΔzS)² + (w_x·d_km/d₀)²], d₀ = trung vị `grid_edges.distance`; không dùng trọng số cạnh F3.3 (α, β, γ không có cột). ε thích nghi: ε_p = ε·clamp(k_p/trung vị, 0,5; 2), k_p = D tới ứng viên thứ MinPts − 1 (`NetworkNeighbors`) | ✅ |
@@ -243,12 +245,12 @@ Cách dùng ERD không thêm cột:
 | Nhóm | Endpoint chính | Auth |
 |---|---|---|
 | Auth | ✅ `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/session` (công khai); `POST /auth/token` (chỉ dev) | Không / V,R,A |
-| Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · 🔲 `/clusters?month=&method=`, `/cells/{cellId}?month=`, `/comparison?from=&to=`; `POST /feedbacks` | Không |
+| Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · ✅ `/public/regions/{id}/comparison?from=&to=` (chỉ bản công bố, cache Redis 10 phút) · 🔲 `/clusters?month=&method=`, `/cells/{cellId}?month=`; `POST /feedbacks` | Không |
 | Vùng, dữ liệu | ✅ `GET/POST/PATCH /regions`; `POST /regions/{id}/dataset-versions/preview` (multipart, kiểm tệp + lưu MinIO); `POST /regions/{id}/dataset-versions` (`{upload_id, code?, on_duplicate}` → 202); `GET/PATCH/DELETE /dataset-versions/{id}`; `GET /dataset-versions/{id}/stats`, `/observations` · 🔲 `POST /regions/{id}/downloads` | A (đọc vùng, phiên bản, stats: R,A) |
 | Mạng lưới | ✅ `POST /regions/{id}/networks` (202); `GET /regions/{id}/networks`, `/networks/{id}`, `/networks/{id}/edges?month=&alpha=&beta=&gamma=` | A / R,A |
 | Phân cụm | ✅ `POST /runs` (202; trùng tham số → 200 `reused`), `GET /runs` (lọc `region_id`, `method`, `month`, `status`, `mine`, `published`), `/runs/{id}`, `/runs/{id}/labels` (nhãn theo thứ tự ô `/grid` + tóm tắt cụm), `DELETE /runs/{id}` (chỉ của mình); `DELETE /dataset-versions/{id}?confirm=1` (F2.6) · 🔲 `GET /dataset-versions/{id}/k-distance`; `POST /batches`, `GET /batches/{id}`, `POST /batches/{id}/cancel`; CRUD `/config-templates` | R |
 | Công bố | `POST /runs/{id}/publish`, `DELETE /runs/{id}/publish` | A |
-| Đánh giá | `GET /comparison`, `GET /stability`, `POST /runs/{id}/metrics`, `POST /reports`, `GET /reports/{id}/download` | R |
+| Đánh giá | ✅ `GET /comparison?dataset_version=&batch_id=&from=&to=` (R, A), `GET /comparison/batches?dataset_version=` (R, A), `GET /stability?dataset_version=&method=&batch_id=` (R) · 🔲 `POST /runs/{id}/metrics`, `POST /reports`, `GET /reports/{id}/download` | R |
 | Quản trị | ✅ `GET/POST /users`, `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm) · 🔲 `POST /users/{id}/reset-password`; `GET /audit-logs`; `GET/PATCH /feedbacks` | A |
 | Thông báo | ✅ `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` (chỉ của mình) | R,A |
 | Hệ thống | ✅ `GET /health` (MySQL, Redis, MinIO; 503 khi lỗi); `/api/documentation` | Không |
@@ -384,7 +386,9 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | `khdb:v1:network:{id}:build` | Trạng thái + thống kê dựng mạng ✅ | Không hết hạn |
 | `khdb:v1:user:{id}:must_change_password` | Cờ bắt đổi mật khẩu (G2) ✅ | Không hết hạn |
 | `khdb:v1:upload:{region}:{sha256}` | Phiên tải lên chờ xác nhận ✅ | 1 giờ |
-| `khdb:v1:batch:{id}:progress` | total, done, failed | 1 ngày sau khi xong |
+| ~~`khdb:v1:batch:{id}:progress`~~ (bỏ, 2026-12-11) → `khdb:v1:batch:{id}:meta`, `:done`, `:failed` | Thông tin lô (G9), bộ đếm tiến độ ✅ | Không hết hạn |
+| `khdb:v1:public:comparison:region:{id}:{from}:{to}` | Bảng + chuỗi so sánh trên bản công bố ✅ | 10 phút (Đ8 xóa khi công bố/hủy) |
+| `khdb:v1:run:{id}:meta` | `algo_version`, bộ nhớ đỉnh, thời gian ghi nhãn/Python, lỗi (G1, G5) ✅ | Không hết hạn |
 | `khdb:v1:rate_limit:login:{sha1(email)}` | Đếm đăng nhập sai ✅ | 15 phút |
 
 Đo 2026-12-07 trên máy dev (30 lần/endpoint): mọi API Đợt 1 p95 ≤ 16 ms, `values` khi không có cache ~16 ms (mục tiêu ≤ 1 s). Frontend: tách gói theo route; trang công khai không nạp khu quản trị; Chart.js nạp khi cần; Leaflet canvas, tô màu lại theo mảng giá trị.
@@ -480,3 +484,5 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-11 · Backend `2a2fd7f`..`5efa96c`, Frontend `addedd2` · Đ5: bảng `run_batches`, `clustering_runs`, `cluster_labels`; `DbscanService` + 3 cách tìm lân cận (khớp sklearn); quyết định D(p, q) và ε thích nghi của F4.5; `RunDbscanJob` hàng `default`; `python/metrics.py` + Python trong image; API `/runs`; F2.6 xác nhận xóa lần chạy phụ thuộc; biến `KHDB_PYTHON_BIN` · mục: §1-§5, §9, §10, §14, §15, §21, §25
 - 2026-12-11 · quyết định: D(p, q) = √[(w_t·ΔzT)² + (w_s·ΔzS)² + (w_x·d_km/d₀)²] trên ứng viên h bước; ε thích nghi kẹp [0,5; 2]; chỉ số F5.1 đo trên (zT, zS) và lưới kề 4 hướng cho mọi phương pháp · lý do: tái lập đủ từ các cột ERD, so sánh được giữa 3 phương pháp · ✅
 - 2026-12-11 · Backend `e683921`..`637aad1`, Frontend `e183665`, INfra `5d1314e` · Đ6: bảng `notifications` + API (F1.10); `AriCalculator` (F5.4); `/batches` + `Bus::batch` hàng `batch` + `FinalizeBatchJob` (F4.6, chỉ số gom một lần gọi Python, ARI, thông báo); service `worker-batch`, biến `BATCH_WORKERS`; `retry_after` 960 s; lô dùng `w_x_network` riêng cho F4.5; bỏ `NeighborCache`, `ComputeAriJob` (gộp vào `FinalizeBatchJob`) · mục: §1, §3, §4, §5, §9, §10, §11.2, §14, §20, §25 G9, §27
+- 2026-12-12 · Backend `55ad1ac`, Frontend `27c7386` · Đ7: `ComparisonController` + `Services/Evaluation/ComparisonService`; API `/comparison`, `/comparison/batches`, `/stability`, `/public/regions/{id}/comparison` (cache Redis); quyền `comparison.read`, `stability.read` · mục: §1, §3, §5, §9, §10, §18
+- 2026-12-12 · quyết định: tập so sánh F5.2-F5.4 là các lần chạy của một lô (mặc định lô xong gần nhất, chọn được lô khác) · lý do: một cấu hình chung cho mọi tháng × thuật toán, không trộn tham số khác nhau · ✅

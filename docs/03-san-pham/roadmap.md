@@ -1,6 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-12 · Phiên bản mới nhất: chưa gắn tag (Đ8 đã push: Backend `b3b5d09`, Frontend `65c35f7`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-12 · Phiên bản mới nhất: chưa gắn tag (Đ9 đã push: Backend `c90c81f`, Frontend `091d148`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đ9 (2026-12-12):** công cụ nghiên cứu - gợi ý tham số k-distance, mẫu cấu hình, biểu đồ T-S: F4.2, F4.9, F6.9 ([chi tiết](#xong-d9)).
 >
 > **Đ8 (2026-12-12):** công bố kết quả, bản đồ cụm và chi tiết ô trên trang công khai, hai bản đồ song song: F4.8, F6.3-F6.5, F6.7 ([chi tiết](#xong-d8)).
 >
@@ -28,9 +30,9 @@
 | M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); còn F1.6-F1.9 (Đ10, Đ11) |
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
-| M4 Phân cụm (F4) | NC, QT | 🟡 | Giao diện [xong](#xong-4); F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); F4.8 [xong](#xong-d8); còn F4.2, F4.9 (Đ9) |
+| M4 Phân cụm (F4) | NC, QT | ✅ | - (F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); F4.8 [xong](#xong-d8); F4.2, F4.9 [xong](#xong-d9)) |
 | M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); F5.2-F5.4 [xong](#xong-d7); còn F5.5 (Đ10) |
-| M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); F6.3-F6.5, F6.7 [xong](#xong-d8); còn F6.8, F6.9 (Đ9, Đ11) |
+| M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); F6.3-F6.5, F6.7 [xong](#xong-d8); F6.9 [xong](#xong-d9); còn F6.8 (Đ11) |
 
 | Tính năng mới | Xong | Còn lại |
 |---|---|---|
@@ -51,11 +53,8 @@
 | M1 | F1.7 | Đặt lại mật khẩu tạm, bắt đổi lần sau (⚠️ G2) | QT | Should | Đ10 | 🟡 |
 | M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | 🟡 |
 | M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | 🟡 |
-| M4 | F4.2 | Gợi ý tham số bằng đồ thị k-distance | NC | Should | Đ9 | 🟡 |
-| M4 | F4.9 | Quản lý mẫu cấu hình | NC | Should | Đ9 | 🟡 |
 | M5 | F5.5 | Xuất CSV, Excel, PNG, PDF | NC | Should | Đ10 | 🟡 |
 | M6 | F6.8 | Vector dòng chảy | CK | Could | Đ11 | 🟡 |
-| M6 | F6.9 | Biểu đồ T-S | CK | Should | Đ9 | 🟡 |
 
 ### 2.2 Tính năng mới
 
@@ -94,7 +93,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ6](#d6) | 21-23/12 | S06 | F4.6, F1.10, F5.4 (job) | Đ5 | ✅ xong sớm 11/12 ([xong](#xong-d6)) |
 | [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | ✅ xong sớm 12/12 ([xong](#xong-d7)) |
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | ✅ xong sớm 12/12 ([xong](#xong-d8)) |
-| [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | 🟡 F2.5, F3.4 xong sớm ở Đợt 1 |
+| [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | ✅ xong sớm 12/12 ([xong](#xong-d9); F2.5, F3.4 ở Đợt 1) |
 | [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | 🟡 |
 | [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
@@ -213,6 +212,15 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N7**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
+
+<a id="xong-d9"></a>
+### Đ9 - công cụ nghiên cứu (2026-12-12, chưa gắn tag)
+
+Kiểm chứng: PHPUnit 118/118, Playwright Chromium 38/38 trên Dev (1 bỏ qua); k-distance 1.076 ô lần đầu ≤ 0,2 s, có cache 12 ms.
+
+- F4.2 Gợi ý tham số: đồ thị k-distance theo đúng thước đo của thuật toán và trọng số đang chọn, ε gợi ý tại điểm gãy, "Dùng giá trị gợi ý" điền vào F4.1 (Backend `c90c81f`, Frontend `091d148`)
+- F4.9 Mẫu cấu hình: lưu, đổi tên, sửa tham số, xóa, dùng mẫu; tên trùng trong tài khoản bị từ chối; đếm số lần dùng
+- F6.9 Biểu đồ T-S tô màu theo cụm ở bản đồ công khai (S01) và chi tiết lần chạy (S07), bấm điểm làm nổi ô
 
 <a id="xong-d8"></a>
 ### Đ8 - công bố và bản đồ cụm (2026-12-12, chưa gắn tag)

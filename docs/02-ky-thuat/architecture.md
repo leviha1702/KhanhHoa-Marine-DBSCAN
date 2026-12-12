@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-12 · Đồng bộ tới commit: Backend `55ad1ac` · Frontend `27c7386` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7 đã code (2026-12-12)
+> Cập nhật: 2026-12-12 · Đồng bộ tới commit: Backend `b3b5d09` · Frontend `65c35f7` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7, Đ8 đã code (2026-12-12)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -13,7 +13,7 @@
 | Thành phần | Vai trò | Trạng thái |
 |---|---|---|
 | SPA React | Trang công khai (bản đồ, so sánh) + khu nghiên cứu/quản trị | ✅ đủ 17 màn hình; Đợt 1 gọi API thật (`src/services/client.ts`), phần đợt sau báo "Chưa có ở Đợt 1"; vẫn chạy được với dữ liệu mẫu (`VITE_USE_MOCK=true`) |
-| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · 🔲 F1.6-F1.9, F2.2, F4.2, F4.8, F4.9, F5.5, F6.3-F6.9 |
+| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · ✅ Đ8: F4.8 (`PublicationController`), F6.3-F6.5 (`PublicController`) · 🔲 F1.6-F1.9, F2.2, F4.2, F4.9, F5.5, F6.8, F6.9 |
 | Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · 🔲 scheduler |
 | Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · 🔲 NetCDF → CSV (F2.2) |
 | MySQL 8.4 | 14 bảng theo ERD | ✅ 12/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels` + Đ6: `notifications`) + bảng hệ thống framework (§9; `job_batches` dùng cho `Bus::batch` của F4.6) · 🔲 `config_templates`, `feedbacks` |
@@ -58,7 +58,8 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 ├── app/Services/Dbscan/                  # ✅ DbscanService (ALGO_VERSION), NeighborStrategy, EuclideanNeighbors (F4.3, F4.4), NetworkNeighbors (F4.5, ε thích nghi), RunInputLoader
 ├── app/Services/Metrics/                 # ✅ PythonMetricsClient (F5.1), AriCalculator (F5.4, khớp sklearn)
 ├── app/Services/Evaluation/              # ✅ ComparisonService (F5.2-F5.4: tập so sánh theo lô, bảng tổng hợp, chuỗi tháng, ARI đã lưu)
-├── app/Services/Publication/             # 🔲
+├── app/Services/Publication/             # ✅ PublishService (F4.8: một bản công bố, khóa dòng vùng, số phiên bản cache công khai)
+├── app/Services/Evaluation/ClusterSummary.php  # ✅ thông tin cụm (F6.5), nhãn theo thứ tự ô lưới
 ├── app/Models/                           # ✅ User, AuditLog, Region, DatasetVersion, Cell, Observation, GridNetwork, GridEdge, ClusteringRun, ClusterLabel
 ├── database/migrations/                  # ✅ 8 bảng ERD Đợt 1 + run_batches, clustering_runs, cluster_labels (Đ5) + personal_access_tokens, failed_jobs, job_batches
 ├── database/seeders/                     # ✅ DevAccountSeeder: 1 tài khoản/vai trò, chỉ APP_ENV local/testing
@@ -138,9 +139,9 @@ flowchart LR
 | Regions & Datasets | Vùng, nhập CSV, tiền xử lý, phiên bản dữ liệu, thống kê, tải Copernicus | F2.1-F2.6 | `RegionController`, `DatasetVersionController`, `DataStatsController`, `ImportDatasetJob`, `Services/Import` · 🔲 `DownloadCopernicusJob` | ✅ F2.1, F2.3-F2.6 · 🔲 F2.2 |
 | Grid Network | Sinh nút, cạnh, khoảng cách; danh sách láng giềng h bước | F3.1-F3.4 | `NetworkController`, `BuildNetworkJob`, `Services/Grid/NetworkBuilder` | ✅ F3.1-F3.4 · 🔲 danh sách láng giềng h bước (dùng ở F4.5) |
 | Clustering | Cấu hình, gợi ý tham số, 3 thuật toán, lô, lịch sử, mẫu cấu hình | F4.1-F4.7, F4.9 | `RunController`, `BatchController`, `TemplateController`, `RunDbscanJob`, `Services/Dbscan` | ✅ F4.1, F4.3-F4.5, F4.7 (`RunController`, `RunDbscanJob`, `Services/Dbscan`) · ✅ F4.6 (`BatchController`, `FinalizeBatchJob`, `Models/RunBatch`, `Services/Dbscan/RunParams`) · 🔲 F4.2, F4.9 |
-| Publication | Công bố/hủy công bố, cache bản công bố | F4.8 | `PublicationController`, `Services/Publication` | 🔲 |
+| Publication | Công bố/hủy công bố, cache bản công bố | F4.8 | `PublicationController`, `Services/Publication` | ✅ (`PublicationController`, `PublishService`) |
 | Evaluation | Chỉ số F5.1 (Python), so sánh, ARI, báo cáo | F5.1-F5.5 | `ComparisonController`, `ReportController`, `Services/Metrics`, `ComputeAriJob`, `GenerateReportJob` | ✅ F5.1 (`PythonMetricsClient`, `python/metrics.py`) · ✅ F5.4 phần tính trong lô (`AriCalculator`, `FinalizeBatchJob`; không có job ARI riêng) · ✅ F5.2-F5.4 (`ComparisonController`, `Services/Evaluation/ComparisonService`) · 🔲 F5.5 |
-| Public & Map | API công khai cho bản đồ, so sánh; lọc mùa gió | F6.1-F6.9, F5.2-F5.3, N1 | `PublicController`, `Services/Grid/GridService` + `features/map`, `features/comparison` | ✅ F6.1, F6.2 · 🔲 F6.3-F6.9 |
+| Public & Map | API công khai cho bản đồ, so sánh; lọc mùa gió | F6.1-F6.9, F5.2-F5.3, N1 | `PublicController`, `Services/Grid/GridService` + `features/map`, `features/comparison` | ✅ F6.1, F6.2, F6.6 · ✅ F6.3-F6.5 (`PublicController::clusters`, `cell`), F6.7 (giao diện S02 trên `/clusters`) · 🔲 F6.8, F6.9 |
 
 ## 6. Luồng request
 
@@ -224,7 +225,7 @@ Cách dùng ERD không thêm cột:
 
 | Yêu cầu | Cách làm | Trạng thái |
 |---|---|---|
-| Một bản công bố mỗi (vùng, method, month) | Transaction + `SELECT ... FOR UPDATE` các lần chạy cùng vùng (join `dataset_versions`), method, month; bỏ cờ cũ, đặt cờ mới | 🔲 |
+| Một bản công bố mỗi (vùng, method, month) | Transaction + `SELECT ... FOR UPDATE` dòng `regions` (khóa cả trường hợp chưa có bản công bố nào), tìm bản đang công bố cùng (vùng, method, month) qua join `dataset_versions`; bỏ cờ cũ, đặt cờ mới (`PublishService::publish`) | ✅ |
 | Dùng lại lần chạy trùng (10.2 #4) | So khớp `dataset_version_id, network_id, method, month, eps, min_pts, w_t, w_s, w_x`, `status = done` (chỉ mục `(dataset_version_id, method, month)`); đổi `ALGO_VERSION` thì không dùng lại lần chạy cũ (G1); baseline bỏ qua `w_x` khi so khớp (`Services/Dbscan/RunParams`) | ✅ lần chạy lẻ và lô |
 | ENUM `method` | `baseline`, `spatial`, `network`, `network_adaptive` (G4) | ✅ |
 | Số lần lỗi của lô | Khi chạy: bộ đếm Redis `batch:{id}:failed`; khi xong: đếm `clustering_runs` theo `batch_id`, `status = failed` | ✅ |
@@ -245,11 +246,11 @@ Cách dùng ERD không thêm cột:
 | Nhóm | Endpoint chính | Auth |
 |---|---|---|
 | Auth | ✅ `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/session` (công khai); `POST /auth/token` (chỉ dev) | Không / V,R,A |
-| Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · ✅ `/public/regions/{id}/comparison?from=&to=` (chỉ bản công bố, cache Redis 10 phút) · 🔲 `/clusters?month=&method=`, `/cells/{cellId}?month=`; `POST /feedbacks` | Không |
+| Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · ✅ `/public/regions/{id}/comparison?from=&to=` (chỉ bản công bố, cache Redis 10 phút) · ✅ `/clusters?month=&method=` (F6.3, F6.5; 404 khi chưa công bố), `/cells/{cellId}?month=` (F6.4); `/public/regions` chỉ vùng có bản công bố (R3); `/months` kèm `published` theo thuật toán · 🔲 `POST /feedbacks` | Không |
 | Vùng, dữ liệu | ✅ `GET/POST/PATCH /regions`; `POST /regions/{id}/dataset-versions/preview` (multipart, kiểm tệp + lưu MinIO); `POST /regions/{id}/dataset-versions` (`{upload_id, code?, on_duplicate}` → 202); `GET/PATCH/DELETE /dataset-versions/{id}`; `GET /dataset-versions/{id}/stats`, `/observations` · 🔲 `POST /regions/{id}/downloads` | A (đọc vùng, phiên bản, stats: R,A) |
 | Mạng lưới | ✅ `POST /regions/{id}/networks` (202); `GET /regions/{id}/networks`, `/networks/{id}`, `/networks/{id}/edges?month=&alpha=&beta=&gamma=` | A / R,A |
 | Phân cụm | ✅ `POST /runs` (202; trùng tham số → 200 `reused`), `GET /runs` (lọc `region_id`, `method`, `month`, `status`, `mine`, `published`), `/runs/{id}`, `/runs/{id}/labels` (nhãn theo thứ tự ô `/grid` + tóm tắt cụm), `DELETE /runs/{id}` (chỉ của mình); `DELETE /dataset-versions/{id}?confirm=1` (F2.6) · 🔲 `GET /dataset-versions/{id}/k-distance`; `POST /batches`, `GET /batches/{id}`, `POST /batches/{id}/cancel`; CRUD `/config-templates` | R |
-| Công bố | `POST /runs/{id}/publish`, `DELETE /runs/{id}/publish` | A |
+| Công bố | ✅ `POST /runs/{id}/publish` (`{confirm}`; 409 `{current_id}` khi đã có bản khác), `DELETE /runs/{id}/publish` | A |
 | Đánh giá | ✅ `GET /comparison?dataset_version=&batch_id=&from=&to=` (R, A), `GET /comparison/batches?dataset_version=` (R, A), `GET /stability?dataset_version=&method=&batch_id=` (R) · 🔲 `POST /runs/{id}/metrics`, `POST /reports`, `GET /reports/{id}/download` | R |
 | Quản trị | ✅ `GET/POST /users`, `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm) · 🔲 `POST /users/{id}/reset-password`; `GET /audit-logs`; `GET/PATCH /feedbacks` | A |
 | Thông báo | ✅ `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` (chỉ của mình) | R,A |
@@ -295,9 +296,9 @@ sequenceDiagram
 
 ✅ (`BatchController`, `FinalizeBatchJob`) `POST /batches` → kiểm tra người dùng chưa có lô `queued/running` (409 nếu có) → tạo `run_batches` → với mỗi (tháng, thuật toán): dùng lại lần chạy trùng (`RunParams::reusable`) hoặc tạo `clustering_runs` + `RunDbscanJob` chế độ lô → `Bus::batch` hàng `batch`, `allowFailures` → mỗi job chỉ ghi nhãn, tăng bộ đếm Redis `batch:{id}:done`/`failed` → `finally`: `FinalizeBatchJob` gom chỉ số F5.1 mọi lần chạy vào **một** lần gọi Python, tính `ari_prev_month` giữa tháng liền nhau (`AriCalculator`), cập nhật `run_batches.done_runs/status`, tạo `notifications` `batch_done` (F1.10). Hủy lô: hủy `Bus::batch`, xóa lần chạy còn `queued`, `status = cancelled`; lần chạy đã ghi nhãn vẫn được tính chỉ số. ~~`NeighborCache`~~ (bỏ, 2026-12-11: ứng viên h bước tính trong mỗi job chỉ mất vài ms với 1.076 ô). Nghiệm thu Dev: 180 lần chạy 23 s; lần chạy lẻ gửi giữa lô xong 1,8 s.
 
-### 11.3 Công bố (F4.8) 🔲
+### 11.3 Công bố (F4.8) ✅
 
-`POST /runs/{id}/publish` (admin, lần chạy `done`) → transaction: khóa các lần chạy cùng (vùng, method, month) → nếu đã có bản công bố và chưa xác nhận thay → 409 kèm bản cũ → có `confirm=true` thì bỏ cờ bản cũ, đặt cờ bản mới → ghi `audit_logs` → xóa `khdb:v1:map:region:{id}:method:{m}:month:{yyyy-mm}`.
+✅ (`PublishService`) `POST /runs/{id}/publish` (admin, lần chạy `done`) → transaction: khóa dòng `regions` của vùng → nếu đã có bản công bố cùng (vùng, method, month) và chưa xác nhận → 409 `{current_id}` → có `confirm=true` thì bỏ cờ bản cũ, đặt cờ bản mới → ghi `audit_logs` → tăng `khdb:v1:public:region:{id}:ver` (mọi khóa cache công khai của vùng gắn số này nên tự hết dùng). Hủy công bố: bỏ cờ, tăng số phiên bản, audit.
 
 ### 11.4 Nhập dữ liệu (F2.3, F2.4, F2.6) ✅
 
@@ -378,7 +379,8 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | Khóa Redis | Nội dung | TTL |
 |---|---|---|
 | `khdb:v1:grid:region:{id}` | Lưới gọn `[id,row,col,lat,lon]` + khung, tháng, miền giá trị ✅ | Đến khi nhập/kích hoạt/xóa phiên bản |
-| `khdb:v1:map:region:{id}:method:{m}:month:{yyyy-mm}` | Nhãn + tóm tắt cụm bản công bố | Đến khi công bố/hủy |
+| `khdb:v1:public:region:{id}:ver` | Số phiên bản cache công khai của vùng; công bố/hủy công bố tăng ✅ | Không hết hạn |
+| `khdb:v1:public:map:region:{id}:v{ver}:method:{m}:month:{yyyy-mm}` | Nhãn + thông tin cụm bản công bố (F6.3, F6.5) ✅ | 24 giờ (khóa cũ hết dùng khi tăng `ver`) |
 | `khdb:v1:values:version:{id}:month:{yyyy-mm}` | Mảng T, S, uo, vo theo thứ tự ô, làm tròn để hiển thị (T, S 3 số lẻ) ✅ | 24 giờ |
 | `khdb:v1:values:version:{id}:month:{yyyy-mm}:exact` | Như trên nhưng giữ nguyên giá trị, dùng tính trọng số cạnh F3.3 (`GridService::values(..., exact: true)`) ✅ | 24 giờ |
 | `khdb:v1:import:version:{id}` | Trạng thái + báo cáo nhập (G6: không có cột) ✅ | Không hết hạn |
@@ -387,7 +389,7 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | `khdb:v1:user:{id}:must_change_password` | Cờ bắt đổi mật khẩu (G2) ✅ | Không hết hạn |
 | `khdb:v1:upload:{region}:{sha256}` | Phiên tải lên chờ xác nhận ✅ | 1 giờ |
 | ~~`khdb:v1:batch:{id}:progress`~~ (bỏ, 2026-12-11) → `khdb:v1:batch:{id}:meta`, `:done`, `:failed` | Thông tin lô (G9), bộ đếm tiến độ ✅ | Không hết hạn |
-| `khdb:v1:public:comparison:region:{id}:{from}:{to}` | Bảng + chuỗi so sánh trên bản công bố ✅ | 10 phút (Đ8 xóa khi công bố/hủy) |
+| `khdb:v1:public:comparison:region:{id}:v{ver}:{from}:{to}` | Bảng + chuỗi so sánh trên bản công bố ✅ | 10 phút (khóa cũ hết dùng khi tăng `ver`) |
 | `khdb:v1:run:{id}:meta` | `algo_version`, bộ nhớ đỉnh, thời gian ghi nhãn/Python, lỗi (G1, G5) ✅ | Không hết hạn |
 | `khdb:v1:rate_limit:login:{sha1(email)}` | Đếm đăng nhập sai ✅ | 15 phút |
 
@@ -442,10 +444,10 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 | G6 | F2.1 mô tả vùng; F2.6 nguồn, ngày tải | Không có cột | Ngày nhập = `created_at`; nguồn ghi trong `code`; bỏ mô tả vùng; trạng thái/báo cáo nhập lưu Redis | ✅ |
 | G7 | F2.4 chọn z-score hoặc min-max | Không có cột | Cố định z-score; lưu lựa chọn trong `config_templates.params` nếu cần | ✅ z-score trong trọng số F3.3 và đặc trưng F4.3-F4.5 |
 | G9 | F4.6 lô: thuật toán, khoảng tháng, tham số, lần chạy dùng lại, số lỗi | `run_batches` chỉ có `total_runs`, `done_runs`, `status` | Redis `batch:{id}:meta` + bộ đếm `batch:{id}:done`/`failed` (không TTL, AOF); số lỗi cuối cùng đếm lại từ `clustering_runs` | ✅ |
-| G8 | F4.8 một bản công bố | Không có ràng buộc CSDL | Chỉ kiểm ở tầng ứng dụng (transaction + khóa dòng) | 🔲 |
+| G8 | F4.8 một bản công bố | Không có ràng buộc CSDL | Chỉ kiểm ở tầng ứng dụng (transaction + khóa dòng `regions`) | ✅ `PublishService` |
 | R1 | l5-swagger với Laravel 13 | ~~Chưa kiểm tra~~ | l5-swagger 12.0.1 chạy với Laravel 13.45 (đóng 2026-12-05) | ✅ |
 | R2 | Vai trò `viewer` có tài khoản | Lệch bản chốt §8 (2 vai trò) | Theo yêu cầu Đợt 1; `viewer` không có quyền nội bộ | ⚠️ chờ xác nhận với giảng viên |
-| R3 | API công khai Đợt 1 dựa trên phiên bản đang dùng, chưa dựa trên bản công bố | F4.8 ở Đ8 | Đổi điều kiện `/public/regions` ở Đ8 | ⚠️ |
+| R3 | API công khai Đợt 1 dựa trên phiên bản đang dùng, chưa dựa trên bản công bố | F4.8 ở Đ8 | `/public/regions` chỉ trả vùng có bản công bố (`Region::publishedRuns`); lưới, giá trị T/S vẫn theo phiên bản đang dùng | ✅ (2026-12-12) |
 
 ## 26. Đề xuất cải tiến
 
@@ -486,3 +488,4 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-11 · Backend `e683921`..`637aad1`, Frontend `e183665`, INfra `5d1314e` · Đ6: bảng `notifications` + API (F1.10); `AriCalculator` (F5.4); `/batches` + `Bus::batch` hàng `batch` + `FinalizeBatchJob` (F4.6, chỉ số gom một lần gọi Python, ARI, thông báo); service `worker-batch`, biến `BATCH_WORKERS`; `retry_after` 960 s; lô dùng `w_x_network` riêng cho F4.5; bỏ `NeighborCache`, `ComputeAriJob` (gộp vào `FinalizeBatchJob`) · mục: §1, §3, §4, §5, §9, §10, §11.2, §14, §20, §25 G9, §27
 - 2026-12-12 · Backend `55ad1ac`, Frontend `27c7386` · Đ7: `ComparisonController` + `Services/Evaluation/ComparisonService`; API `/comparison`, `/comparison/batches`, `/stability`, `/public/regions/{id}/comparison` (cache Redis); quyền `comparison.read`, `stability.read` · mục: §1, §3, §5, §9, §10, §18
 - 2026-12-12 · quyết định: tập so sánh F5.2-F5.4 là các lần chạy của một lô (mặc định lô xong gần nhất, chọn được lô khác) · lý do: một cấu hình chung cho mọi tháng × thuật toán, không trộn tham số khác nhau · ✅
+- 2026-12-12 · Backend `b3b5d09`, Frontend `65c35f7` · Đ8: `PublishService` + `PublicationController` (F4.8, khóa dòng `regions`), `/public/regions/{id}/clusters`, `/cells/{cellId}` (F6.3-F6.5), `/public/regions` theo bản công bố (R3), cache công khai gắn số phiên bản vùng, `ClusterSummary` dùng chung; quyền `runs.publish` · mục: §1, §3, §5, §9, §10, §11.3, §18, §25 G8, R3

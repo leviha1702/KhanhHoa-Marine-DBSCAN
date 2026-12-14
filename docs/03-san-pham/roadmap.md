@@ -1,6 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-12 · Phiên bản mới nhất: chưa gắn tag (Đ9 đã push: Backend `c90c81f`, Frontend `091d148`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-14 · Phiên bản mới nhất: chưa gắn tag (Đ10 đã push: Backend `feb2dae`, Frontend `7f4f035`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đ10 (2026-12-14):** nhật ký hệ thống, đặt lại mật khẩu, xuất báo cáo PDF/Excel/CSV và tải PNG: F1.6, F1.7, F5.5 ([chi tiết](#xong-d10)).
 >
 > **Đ9 (2026-12-12):** công cụ nghiên cứu - gợi ý tham số k-distance, mẫu cấu hình, biểu đồ T-S: F4.2, F4.9, F6.9 ([chi tiết](#xong-d9)).
 >
@@ -27,11 +29,11 @@
 | Module | App | Trạng thái | Còn lại |
 |---|---|---|---|
 | M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); còn compose prod, sao lưu, triển khai (Đ13) |
-| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); còn F1.6-F1.9 (Đ10, Đ11) |
+| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); F1.6, F1.7 [xong](#xong-d10); còn F1.8, F1.9 (Đ11) |
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
 | M4 Phân cụm (F4) | NC, QT | ✅ | - (F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); F4.8 [xong](#xong-d8); F4.2, F4.9 [xong](#xong-d9)) |
-| M5 Đánh giá và so sánh (F5) | NC, CK | 🟡 | Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); F5.2-F5.4 [xong](#xong-d7); còn F5.5 (Đ10) |
+| M5 Đánh giá và so sánh (F5) | NC, CK | ✅ | - (Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); F5.2-F5.4 [xong](#xong-d7); F5.5 [xong](#xong-d10)) |
 | M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); F6.3-F6.5, F6.7 [xong](#xong-d8); F6.9 [xong](#xong-d9); còn F6.8 (Đ11) |
 
 | Tính năng mới | Xong | Còn lại |
@@ -49,11 +51,8 @@
 
 | Mã | Chức năng | Tính năng | App | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| M1 | F1.6 | Xem nhật ký hệ thống | QT | Should | Đ10 | 🟡 |
-| M1 | F1.7 | Đặt lại mật khẩu tạm, bắt đổi lần sau (⚠️ G2) | QT | Should | Đ10 | 🟡 |
 | M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | 🟡 |
 | M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | 🟡 |
-| M5 | F5.5 | Xuất CSV, Excel, PNG, PDF | NC | Should | Đ10 | 🟡 |
 | M6 | F6.8 | Vector dòng chảy | CK | Could | Đ11 | 🟡 |
 
 ### 2.2 Tính năng mới
@@ -94,7 +93,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ7](#d7) | 23-24/12 | S03, S08 | F5.2, F5.3, F5.4 | Đ6 | ✅ xong sớm 12/12 ([xong](#xong-d7)) |
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | ✅ xong sớm 12/12 ([xong](#xong-d8)) |
 | [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | ✅ xong sớm 12/12 ([xong](#xong-d9); F2.5, F3.4 ở Đợt 1) |
-| [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | 🟡 |
+| [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | ✅ xong sớm 14/12 ([xong](#xong-d10)) |
 | [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
 | [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng + [N3](#n3)-[N6](#n6), Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | ⬜ |
@@ -213,6 +212,15 @@ Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo 
 
 ## 5. Đã xong
 
+<a id="xong-d10"></a>
+### Đ10 - báo cáo và quản trị (2026-12-14, chưa gắn tag)
+
+Kiểm chứng: PHPUnit 126/126, Playwright Chromium 45/45 trên Dev (1 bỏ qua); báo cáo PDF 42 KB, Excel 54 KB, CSV 52 KB tạo trong hàng đợi 1-4 s; đã xem bằng mắt PDF và ảnh PNG bản đồ, biểu đồ.
+
+- F1.6 Nhật ký hệ thống (S16): lọc theo nhóm thao tác, người thực hiện, khoảng ngày; mới nhất trước (Backend `df65fa2`, Frontend `7f4f035`)
+- F1.7 Đặt lại mật khẩu (S15): cấp mật khẩu tạm hiện một lần, hủy phiên và token cũ, bắt đổi ở lần đăng nhập sau (G2); không áp cho chính mình
+- F5.5 Xuất báo cáo (S09): chọn lô, nội dung (cấu hình, chỉ số, biểu đồ, bản đồ), định dạng PDF/Excel/CSV; máy chủ tạo trong hàng đợi, lưu MinIO, chỉ chủ báo cáo tải được (Backend `feb2dae`); nút Tải PNG cho biểu đồ so sánh, ARI, T-S và bản đồ cụm
+
 <a id="xong-d9"></a>
 ### Đ9 - công cụ nghiên cứu (2026-12-12, chưa gắn tag)
 
@@ -309,6 +317,6 @@ Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng 
 - M4: cấu hình và chạy qua hàng đợi, k-distance, chạy hàng loạt + hủy, lịch sử + chi tiết, mẫu cấu hình, công bố có xác nhận thay (S05, S06, S07, S10, S14) - 🟡 phần còn lại ở 2.1
 
 <a id="xong-5"></a>
-- M5: chỉ số mỗi lần chạy, bảng + biểu đồ so sánh, ARI, xuất báo cáo (S03, S07, S08, S09) - 🟡 phần còn lại ở 2.1
+- M5: chỉ số mỗi lần chạy, bảng + biểu đồ so sánh, ARI, xuất báo cáo (S03, S07, S08, S09)
 
 - M6: bản đồ nhiệt độ/độ mặn/cụm, chi tiết ô (phím mũi tên), thông tin cụm, thanh thời gian, hai bản đồ song song, vector dòng chảy, biểu đồ T-S, lọc mùa gió N1 (S01, S02) - 🟡 phần còn lại ở 2.1

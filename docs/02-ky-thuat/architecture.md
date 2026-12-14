@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-14 · Đồng bộ tới commit: Backend `11ab7e0` · Frontend `c7ee691` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14)
+> Cập nhật: 2026-12-14 · Đồng bộ tới commit: Backend `f4a3d2a` · Frontend `760958d` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -177,7 +177,7 @@ Ràng buộc theo chủ sở hữu (service layer): researcher chỉ sửa/xóa 
 
 ## 9. Database
 
-✅ Đợt 1: `users`, `audit_logs`, `regions`, `dataset_versions`, `cells`, `observations`, `grid_networks`, `grid_edges` · ✅ Đ5: `run_batches`, `clustering_runs`, `cluster_labels` (`database/migrations/2026_12_11_000001_create_clustering_tables.php`; `clustering_runs.dataset_version_id` không CASCADE: xóa phiên bản phải xác nhận xóa lần chạy, F2.6) · ✅ Đ6: `notifications` (`2026_12_11_000002_create_notifications_table.php`, `idx_notifications_user_id_read_at`) · ✅ Đ9: `config_templates` (`2026_12_12_000001_create_config_templates_table.php`, `uniq_config_templates_user_id_name`) · ✅ Đ11: `feedbacks` (`2026_12_14_000002_create_feedbacks_table.php`, `idx_feedbacks_status_created_at`; `user_id`, `handled_by` SET NULL; `image_path` là thư mục ảnh MinIO). MySQL 8.4, **đúng 14 bảng ERD mục 11** (chốt 2026-12-04, không thêm cột); `users.role` thêm giá trị ENUM `viewer` (§8). Bảng hệ thống của framework ngoài ERD: `personal_access_tokens` (Sanctum, token dev), `failed_jobs`, `job_batches`. Trạng thái nhập/dựng mạng không có cột → báo cáo lưu Redis (§18). Kiểu: tọa độ `DECIMAL(9,6)`, tháng `CHAR(7)`, chỉ số `DOUBLE`, số đo `FLOAT`. Cột chi tiết: [nghiệp vụ §11.3](../03-san-pham/nghiep-vu-phan-cum-bien-khanh-hoa.md#113-mức-vật-lý).
+✅ Đợt 1: `users`, `audit_logs`, `regions`, `dataset_versions`, `cells`, `observations`, `grid_networks`, `grid_edges` · ✅ Đ5: `run_batches`, `clustering_runs`, `cluster_labels` (`database/migrations/2026_12_11_000001_create_clustering_tables.php`; `clustering_runs.dataset_version_id` không CASCADE: xóa phiên bản phải xác nhận xóa lần chạy, F2.6) · ✅ Đ6: `notifications` (`2026_12_11_000002_create_notifications_table.php`, `idx_notifications_user_id_read_at`) · ✅ Đ9: `config_templates` (`2026_12_12_000001_create_config_templates_table.php`, `uniq_config_templates_user_id_name`) · ✅ Đ11: `feedbacks` (`2026_12_14_000002_create_feedbacks_table.php`, `idx_feedbacks_status_created_at`; `user_id`, `handled_by` SET NULL; `image_path` là thư mục ảnh MinIO). MySQL 8.4, **đúng 14 bảng ERD mục 11** (chốt 2026-12-04, không thêm cột; ngoại lệ 2026-12-14: 3 cột `clustering_runs.delta`, `within_cluster_sd`, `largest_cluster_ratio`, G12, `2026_12_14_000001_add_delta_and_quality_metrics_to_clustering_runs.php`); `users.role` thêm giá trị ENUM `viewer` (§8). Bảng hệ thống của framework ngoài ERD: `personal_access_tokens` (Sanctum, token dev), `failed_jobs`, `job_batches`. Trạng thái nhập/dựng mạng không có cột → báo cáo lưu Redis (§18). Kiểu: tọa độ `DECIMAL(9,6)`, tháng `CHAR(7)`, chỉ số `DOUBLE`, số đo `FLOAT`. Cột chi tiết: [nghiệp vụ §11.3](../03-san-pham/nghiep-vu-phan-cum-bien-khanh-hoa.md#113-mức-vật-lý).
 
 ```mermaid
 erDiagram
@@ -208,8 +208,11 @@ erDiagram
     char7 month
     double eps
     int min_pts
+    double delta "NULL, G12"
     enum status
     double silhouette "NULL"
+    double within_cluster_sd "NULL, G12"
+    double largest_cluster_ratio "NULL, G12"
     double ari_prev_month "NULL"
     bool is_published
   }
@@ -227,13 +230,15 @@ Cách dùng ERD không thêm cột:
 | Yêu cầu | Cách làm | Trạng thái |
 |---|---|---|
 | Một bản công bố mỗi (vùng, method, month) | Transaction + `SELECT ... FOR UPDATE` dòng `regions` (khóa cả trường hợp chưa có bản công bố nào), tìm bản đang công bố cùng (vùng, method, month) qua join `dataset_versions`; bỏ cờ cũ, đặt cờ mới (`PublishService::publish`) | ✅ |
-| Dùng lại lần chạy trùng (10.2 #4) | So khớp `dataset_version_id, network_id, method, month, eps, min_pts, w_t, w_s, w_x`, `status = done` (chỉ mục `(dataset_version_id, method, month)`); đổi `ALGO_VERSION` thì không dùng lại lần chạy cũ (G1); baseline bỏ qua `w_x` khi so khớp (`Services/Dbscan/RunParams`) | ✅ lần chạy lẻ và lô |
+| Dùng lại lần chạy trùng (10.2 #4) | So khớp `dataset_version_id, network_id, method, month, eps, min_pts, w_t, w_s, w_x, delta` (`delta` NULL so bằng `IS NULL`), `status = done` (chỉ mục `(dataset_version_id, method, month)`); đổi `ALGO_VERSION` thì không dùng lại lần chạy cũ (G1); baseline bỏ qua `w_x` khi so khớp (`Services/Dbscan/RunParams`) | ✅ lần chạy lẻ và lô |
 | ENUM `method` | `baseline`, `spatial`, `network`, `network_adaptive` (G4) | ✅ |
 | Số lần lỗi của lô | Khi chạy: bộ đếm Redis `batch:{id}:failed`; khi xong: đếm `clustering_runs` theo `batch_id`, `status = failed` | ✅ |
 | Tập so sánh F5.2-F5.4 (chốt 2026-12-12) | Các lần chạy `done` của một lô (`batch_id`) + lần chạy dùng lại (`batch:{id}:meta.reused_run_ids`); mặc định lô `done/cancelled` gần nhất của phiên bản dữ liệu; bảng = một truy vấn `AVG ... GROUP BY method`. Công khai: mọi lần chạy `is_published` của vùng | ✅ |
 | Thông tin lô không có cột (G9) | Thuật toán, khoảng tháng, tham số (`w_x` cho F4.4, `w_x_network` cho F4.5), mạng lưới, lần chạy dùng lại, mã `Bus::batch` → Redis `batch:{id}:meta` (không TTL) | ✅ |
 | Tham số h của F4.5 | Thuộc `grid_networks.h`; chọn h = chọn mạng lưới | ✅ |
 | Khoảng cách kết hợp F4.5 (chốt 2026-12-11) | Ứng viên = ô đi được trong h bước trên mạng lưới; D(p, q) = √[(w_t·ΔzT)² + (w_s·ΔzS)² + (w_x·d_km/d₀)²], d₀ = trung vị `grid_edges.distance`; không dùng trọng số cạnh F3.3 (α, β, γ không có cột). ε thích nghi: ε_p = ε·clamp(k_p/trung vị, 0,5; 2), k_p = D tới ứng viên thứ MinPts − 1 (`NetworkNeighbors`) | ✅ |
+| Ngưỡng đồng nhất cụm Δ của F4.5 (G12, chốt 2026-12-14) | Chống nối chuỗi kiểu ST-DBSCAN (Birant & Kut 2007): ô q chỉ vào cụm khi ‖f(q) − trung bình cụm‖ ≤ Δ, f = [w_t·zT, w_s·zS]; xong thì gộp hai cụm có cạnh mạng lưới nối nhau và trung bình cách ≤ Δ (cặp gần nhất trước), đánh lại nhãn theo ô nhỏ nhất (`DbscanService::clusterHomogeneous`, `mergeAdjacent`). `delta` NULL = hành vi cũ; giao diện đặt sẵn Δ = 0,4. Không áp cho F4.3, F4.4 (vẫn khớp sklearn) | ✅ |
+| Chỉ số F5.1 bổ sung (G12) | `within_cluster_sd` = √(tổng bình phương lệch trong cụm / số ô không nhiễu) trên (zT, zS), thấp tốt hơn; `largest_cluster_ratio` = số ô cụm lớn nhất / tổng số ô. Lý do: Silhouette, Davies-Bouldin thưởng cho ít cụm tách xa nên thiên về DBSCAN nền; trang so sánh ghi chú điều này (`python/metrics.py`, `ClusteringRun::METRIC_COLUMNS`) | ✅ |
 | Đặc trưng F4.3, F4.4 | z-score theo tháng (ddof 0) × trọng số: [w_t·zT, w_s·zS(, w_x·zLat, w_x·zLon)]; vòng mở rộng cụm chép `sklearn` `_dbscan_inner` nên nhãn khớp `DBSCAN(algorithm='brute')` | ✅ |
 | Trọng số cạnh theo T, S, dòng chảy (F3.3) | `grid_edges.distance` lưu khoảng cách không gian (haversine, km); phần theo T, S, dòng chảy tính lúc chạy: w = exp(-α·ΔT² - β·ΔS²)·(1 + γ·\|cos θ\|), ΔT, ΔS theo z-score của tháng (`NetworkBuilder::weights`) | ✅ |
 | Nạp số đo một tháng | Dùng tiền tố `dataset_version_id` của khóa UNIQUE rồi lọc `time` (64.560 dòng/phiên bản, đủ nhanh) | ✅ |
@@ -286,10 +291,10 @@ sequenceDiagram
   end
   Q->>W: lấy job
   W->>DB: nạp số đo tháng + cạnh mạng lưới
-  W->>W: chuẩn hóa, regionQuery, mở rộng cụm (nhiễu -1)
+  W->>W: chuẩn hóa, regionQuery, mở rộng cụm (nhiễu -1); F4.5 có Δ: kiểm đồng nhất + gộp cụm kề
   W->>DB: INSERT cluster_labels gộp 500-1.000 dòng/câu
   W->>PY: JSON {edges, runs:[features, labels]}
-  PY-->>W: n_clusters, noise_ratio, silhouette, davies_bouldin, spatial_fragments
+  PY-->>W: n_clusters, noise_ratio, silhouette, davies_bouldin, spatial_fragments, within_cluster_sd, largest_cluster_ratio
   W->>DB: UPDATE chỉ số, runtime_ms, status done | failed
 ```
 
@@ -445,7 +450,7 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 
 | # | Yêu cầu | Khoảng trống | Cách xử lý đã chốt | Trạng thái |
 |---|---|---|---|---|
-| G1 | 10.4 lưu phiên bản mã thuật toán mỗi lần chạy | Không có cột | Hằng `ALGO_VERSION` + tag Git; ghi lịch sử đổi thuật toán vào changelog; khi đổi thuật toán thì đánh dấu lần chạy cũ không dùng lại | ✅ `DbscanService::ALGO_VERSION` = 1.0.0, lưu ở Redis `run:{id}:meta` (không TTL), lần chạy khác phiên bản không được dùng lại |
+| G1 | 10.4 lưu phiên bản mã thuật toán mỗi lần chạy | Không có cột | Hằng `ALGO_VERSION` + tag Git; ghi lịch sử đổi thuật toán vào changelog; khi đổi thuật toán thì đánh dấu lần chạy cũ không dùng lại | ✅ `DbscanService::ALGO_VERSION` = 1.1.0 (1.0.0 → 1.1.0 ngày 2026-12-14 khi thêm Δ, G12), lưu ở Redis `run:{id}:meta` (không TTL), lần chạy khác phiên bản không được dùng lại |
 | G2 | F1.7 bắt đổi mật khẩu lần sau | Không có cột cờ | Khóa Redis `khdb:v1:user:{id}:must_change_password` (không TTL, Redis bật AOF) | ✅ |
 | G3 | F4.7 ghi chú, gắn nhãn lần chạy | Không có cột | Bỏ phần ghi chú/gắn nhãn khỏi v1 | 🔲 |
 | G4 | F4.5 tùy chọn ε thích nghi | Không có cột tham số | Thêm giá trị `network_adaptive` vào ENUM `method` (không thêm cột) | ✅ |
@@ -454,6 +459,7 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 | G7 | F2.4 chọn z-score hoặc min-max | Không có cột | Cố định z-score; lưu lựa chọn trong `config_templates.params` nếu cần | ✅ z-score trong trọng số F3.3 và đặc trưng F4.3-F4.5 |
 | G10 | F4.9 số lần dùng mẫu | Không có cột | Bộ đếm Redis `template:{id}:uses`, tăng khi `POST /runs` gửi `template_id` của chính mình | ✅ |
 | G11 | F5.5 danh sách báo cáo đã tạo | ERD không có bảng báo cáo | Thông tin báo cáo ở Redis `report:{id}` + `reports:user:{id}` (không TTL, AOF), tệp ở MinIO `reports/`; mất Redis thì mất danh sách, tệp vẫn còn | ✅ |
+| G12 | F4.5 hiệu ứng nối chuỗi: chênh z giữa hai ô kề (trung vị 0,11-0,15) nhỏ hơn nhiều ε (≈ 0,32) nên cả vùng thành 1 cụm; Silhouette thiên về DBSCAN nền | Không có cột cho ngưỡng Δ và chỉ số mới | Thêm 3 cột `clustering_runs.delta`, `within_cluster_sd`, `largest_cluster_ratio` (nới quy tắc không thêm cột, chọn 2026-12-14); Δ tùy chọn, NULL = như cũ. Đo trên Dev 07/2023, ε 0,32, MinPts 6: không Δ 2 cụm, cụm lớn nhất 85%, độ lệch 1,11, Sil 0,54; Δ 0,4: 29 cụm, cụm lớn nhất 15%, độ lệch 0,25, Sil 0,09, nhiễu 13% → 15% | ✅ chờ giảng viên xác nhận |
 | G13 | F1.8, F1.9 trang, email, trình duyệt, ghi chú, cờ "Đưa vào roadmap" của phản hồi; F1.8 tối đa 3 ảnh | `feedbacks` chỉ có `image_path` một giá trị, không có các cột còn lại | `image_path` = thư mục MinIO `feedback/{id}` (ảnh `1..3.{ext}`, liệt kê từ MinIO); phần còn lại ở Redis `feedback:{id}:meta` (không TTL, AOF) | ✅ |
 | G9 | F4.6 lô: thuật toán, khoảng tháng, tham số, lần chạy dùng lại, số lỗi | `run_batches` chỉ có `total_runs`, `done_runs`, `status` | Redis `batch:{id}:meta` + bộ đếm `batch:{id}:done`/`failed` (không TTL, AOF); số lỗi cuối cùng đếm lại từ `clustering_runs` | ✅ |
 | G8 | F4.8 một bản công bố | Không có ràng buộc CSDL | Chỉ kiểm ở tầng ứng dụng (transaction + khóa dòng `regions`) | ✅ `PublishService` |
@@ -503,4 +509,6 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-12 · Backend `b3b5d09`, Frontend `65c35f7` · Đ8: `PublishService` + `PublicationController` (F4.8, khóa dòng `regions`), `/public/regions/{id}/clusters`, `/cells/{cellId}` (F6.3-F6.5), `/public/regions` theo bản công bố (R3), cache công khai gắn số phiên bản vùng, `ClusterSummary` dùng chung; quyền `runs.publish` · mục: §1, §3, §5, §9, §10, §11.3, §18, §25 G8, R3
 - 2026-12-12 · Backend `c90c81f`, Frontend `091d148` · Đ9: `KDistanceController` + `Services/Dbscan/KDistance` (F4.2, tính trong request vì chỉ là một lượt tìm k láng giềng ~0,2 s, có cache), bảng `config_templates` + `TemplateController` (F4.9), G10 số lần dùng mẫu ở Redis, F6.9 ở S07; sửa dòng API Phân cụm còn ghi `/batches` 🔲 từ Đ6 · mục: §1, §3, §5, §9, §10, §18, §25
 - 2026-12-14 · Backend `df65fa2`, `feb2dae`, Frontend `7f4f035` · Đ10: `AuditLogController` (F1.6), `UserController::resetPassword` (F1.7), `ReportController` + `GenerateReportJob` + `Services/Reports` (F5.5), quyền `reports.write`, G11 lưu báo cáo ở Redis, MinIO `reports/`, thư viện dompdf/dompdf + openspout/openspout (thay barryvdh/laravel-dompdf), nút Tải PNG ở giao diện; bỏ `POST /runs/{id}/metrics` khỏi §10 · mục: §1, §2, §3, §4, §5, §7, §8, §10, §11, §13, §18, §25
+- 2026-12-14 · quyết định: thêm ngưỡng đồng nhất cụm Δ + gộp cụm kề cho F4.5, thêm 2 chỉ số F5.1, thêm 3 cột `clustering_runs` (nới quy tắc 2026-12-04) · lý do: bạn chọn, F4.5 chỉ cho 1 cụm do nối chuỗi; Silhouette thiên về DBSCAN nền · ✅
+- 2026-12-14 · Backend `f4a3d2a`, Frontend `760958d` · N7 (G12): migration `2026_12_14_000001`, `DbscanService::clusterHomogeneous`/`mergeAdjacent`, `ALGO_VERSION` 1.1.0, `RunInputLoader::labels`, `ClusteringRun::METRIC_COLUMNS`, tham số `delta` ở `/runs`, `/batches`, `/config-templates`, chỉ số mới ở so sánh, báo cáo, trang công khai · mục: §9, §11.1, §25 G1, G12
 - 2026-12-14 · Backend `11ab7e0`, Frontend `c7ee691` · Đ11: bảng `feedbacks` + `FeedbackController` (F1.8 công khai, chặn 5 lần/giờ/IP; F1.9 quyền `feedbacks.manage`), ảnh MinIO `feedback/`, G13 thông tin phản hồi ở Redis, thông báo `feedback_new`/`feedback_handled`; F6.8 xác nhận chạy trên API thật, sửa canvas lớp dòng chảy không được gỡ · mục: §1, §3, §5, §9, §10, §13, §17, §18, §25

@@ -2,6 +2,8 @@
 
 > Cập nhật: 2026-12-14 · Phiên bản mới nhất: chưa gắn tag (Đ11 đã push: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
 >
+> **N7 (2026-12-14):** F4.5 thêm ngưỡng đồng nhất cụm Δ + gộp cụm kề để hết "cả vùng 1 cụm"; thêm 2 chỉ số đánh giá công bằng hơn ([chi tiết](#xong-n7)).
+>
 > **Đ11 (2026-12-14):** gửi phản hồi kèm ảnh (không cần đăng nhập), quản lý phản hồi, vector dòng chảy: F1.8, F1.9, F6.8 ([chi tiết](#xong-d11)); còn F2.2 🔑 cần tài khoản Copernicus.
 >
 > **Đ10 (2026-12-14):** nhật ký hệ thống, đặt lại mật khẩu, xuất báo cáo PDF/Excel/CSV và tải PNG: F1.6, F1.7, F5.5 ([chi tiết](#xong-d10)).
@@ -46,6 +48,7 @@
 | N4 | 0/1 ⬜ | [N4](#n4) (Đ13) |
 | N5 | 0/1 ⬜ | [N5](#n5) (Đ13) |
 | N6 | 0/1 ⬜ | [N6](#n6) (Đ13) |
+| N7 | 0/1 🟡 [phần xong](#xong-n7) | [N7](#n7): xem giao diện, chạy lại lô 60 tháng; chờ giảng viên xác nhận |
 
 ## 2. Việc cần làm
 
@@ -64,6 +67,7 @@
 | <a id="n4"></a>N4 | PHP Prod: bật opcache (không kiểm lại tệp), `php artisan config:cache`, `route:cache`; đo p95 API trước/sau | HT | Đ13 | ⬜ |
 | <a id="n5"></a>N5 | Redis Prod: đặt `maxmemory` và chính sách xóa khóa có TTL khi đầy (`volatile-lru`), giữ khóa không TTL (G1, G2, G9) và AOF | HT | Đ13 | ⬜ |
 | <a id="n6"></a>N6 | Theo dõi hàng đợi: độ dài hàng `default`, `batch`, `maintenance`, job lỗi (`failed_jobs`), thời gian chờ; xem được ở trang quản trị hoặc Laravel Horizon | QT | Đ13 | ⬜ |
+| <a id="n7"></a>N7 | F4.5 chống nối chuỗi: ngưỡng đồng nhất cụm Δ kiểu ST-DBSCAN + gộp cụm kề (tùy chọn, mặc định giao diện 0,4); F5.1 thêm "độ lệch trong cụm" và "tỷ lệ cụm lớn nhất", ghi chú Silhouette thiên về DBSCAN nền (G12, thêm 3 cột `clustering_runs`). Còn: xem giao diện, chạy lại lô 60 tháng × 3 thuật toán với Δ; chờ giảng viên xác nhận | NC, CK | ngoài đợt | 🟡 [phần xong](#xong-n7) |
 
 ### 2.3 Cần credential 🔑
 
@@ -207,7 +211,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 
 ## 4. Cách thêm tính năng
 
-Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N7**). Cần tài khoản/hạ tầng ngoài → 2.3.
+Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N8**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
 
@@ -310,6 +314,8 @@ Kiểm chứng: PHPUnit 54/54, Playwright theo vai trò khách/admin/researcher/
 - N1 Lọc nhanh tháng gió mùa Đông Bắc (11-4) / Tây Nam (5-10) trên thanh thời gian
 <a id="xong-n2"></a>
 - N2 Giao diện thích ứng điện thoại, máy tính bảng (Frontend `3c49de8`); đo bằng Playwright 10 cỡ màn hình × 11 trang × 4 vai trò
+<a id="xong-n7"></a>
+- N7 Δ đồng nhất cụm cho F4.5 + 2 chỉ số F5.1 (2026-12-14, Backend `f4a3d2a`, Frontend `760958d`): PHPUnit 134/134 (F4.3, F4.4 vẫn khớp sklearn), build giao diện đạt; chạy thật trên Dev 07/2023, ε 0,32, MinPts 6: không Δ 2 cụm, cụm lớn nhất 85%; Δ 0,4: 29 cụm, cụm lớn nhất 15%, độ lệch trong cụm 1,11 → 0,25, nhiễu 13% → 15% - 🟡 phần còn lại ở 2.2
 
 Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng Playwright ngày 2026-12-04:
 

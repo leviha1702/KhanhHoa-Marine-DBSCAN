@@ -1,6 +1,8 @@
 # Roadmap
 
-> Cập nhật: 2026-12-14 · Phiên bản mới nhất: chưa gắn tag (Đ10 đã push: Backend `feb2dae`, Frontend `7f4f035`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-14 · Phiên bản mới nhất: chưa gắn tag (Đ11 đã push: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+>
+> **Đ11 (2026-12-14):** gửi phản hồi kèm ảnh (không cần đăng nhập), quản lý phản hồi, vector dòng chảy: F1.8, F1.9, F6.8 ([chi tiết](#xong-d11)); còn F2.2 🔑 cần tài khoản Copernicus.
 >
 > **Đ10 (2026-12-14):** nhật ký hệ thống, đặt lại mật khẩu, xuất báo cáo PDF/Excel/CSV và tải PNG: F1.6, F1.7, F5.5 ([chi tiết](#xong-d10)).
 >
@@ -29,12 +31,12 @@
 | Module | App | Trạng thái | Còn lại |
 |---|---|---|---|
 | M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); còn compose prod, sao lưu, triển khai (Đ13) |
-| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | 🟡 | F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); F1.6, F1.7 [xong](#xong-d10); còn F1.8, F1.9 (Đ11) |
+| M1 Tài khoản và hệ thống (F1) | QT, NC, CK | ✅ | - (F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); F1.6, F1.7 [xong](#xong-d10); F1.8, F1.9 [xong](#xong-d11)) |
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2); còn F2.2 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
 | M4 Phân cụm (F4) | NC, QT | ✅ | - (F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); F4.8 [xong](#xong-d8); F4.2, F4.9 [xong](#xong-d9)) |
 | M5 Đánh giá và so sánh (F5) | NC, CK | ✅ | - (Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); F5.2-F5.4 [xong](#xong-d7); F5.5 [xong](#xong-d10)) |
-| M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | 🟡 | F6.1, F6.2, F6.6 [xong](#xong-6); F6.3-F6.5, F6.7 [xong](#xong-d8); F6.9 [xong](#xong-d9); còn F6.8 (Đ11) |
+| M6 Trực quan hóa và tra cứu (F6) | CK, NC, QT | ✅ | - (F6.1, F6.2, F6.6 [xong](#xong-6); F6.3-F6.5, F6.7 [xong](#xong-d8); F6.9 [xong](#xong-d9); F6.8 [xong](#xong-d11)) |
 
 | Tính năng mới | Xong | Còn lại |
 |---|---|---|
@@ -51,9 +53,6 @@
 
 | Mã | Chức năng | Tính năng | App | Ưu tiên | Đợt | Trạng thái |
 |---|---|---|---|---|---|---|
-| M1 | F1.8 | Gửi phản hồi/báo lỗi kèm ảnh | CK, NC, QT | Could | Đ11 | 🟡 |
-| M1 | F1.9 | Quản lý phản hồi | QT | Could | Đ11 | 🟡 |
-| M6 | F6.8 | Vector dòng chảy | CK | Could | Đ11 | 🟡 |
 
 ### 2.2 Tính năng mới
 
@@ -94,7 +93,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | ✅ xong sớm 12/12 ([xong](#xong-d8)) |
 | [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | ✅ xong sớm 12/12 ([xong](#xong-d9); F2.5, F3.4 ở Đợt 1) |
 | [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | ✅ xong sớm 14/12 ([xong](#xong-d10)) |
-| [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 |
+| [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 F1.8, F1.9, F6.8 xong sớm 14/12 ([xong](#xong-d11)); còn F2.2 🔑 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
 | [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng + [N3](#n3)-[N6](#n6), Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | ⬜ |
 
@@ -212,6 +211,15 @@ Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo 
 
 ## 5. Đã xong
 
+<a id="xong-d11"></a>
+### Đ11 - phản hồi và vector dòng chảy (2026-12-14, chưa gắn tag; F2.2 🔑 chưa làm)
+
+Kiểm chứng: PHPUnit FeedbackTest 5/5 (toàn bộ 139/139), Playwright Chromium 48 đạt, 1 bỏ qua trên Dev, Vitest 73/73; đã xem bằng mắt ảnh chụp lớp dòng chảy.
+
+- F1.8 Gửi phản hồi: Báo lỗi/Góp ý/Câu hỏi, tối đa 3 ảnh PNG/JPG/WebP ≤ 5 MB (lưu MinIO `feedback/`), email liên hệ khi chưa đăng nhập, tự ghi trang, trình duyệt, tài khoản; chặn 5 lần/giờ/IP; báo quản trị viên qua chuông (Backend `11ab7e0`, Frontend `c7ee691`)
+- F1.9 Quản lý phản hồi (S17): lọc loại, trạng thái, khoảng ngày; xem chi tiết và ảnh; đổi trạng thái, ghi chú, đánh dấu Đưa vào roadmap; người gửi có tài khoản nhận thông báo khi Đã xử lý/Không xử lý
+- F6.8 Vector dòng chảy: chạy trên API thật (`uo`, `vo` của `values`); sửa lỗi tắt lớp không gỡ canvas
+
 <a id="xong-d10"></a>
 ### Đ10 - báo cáo và quản trị (2026-12-14, chưa gắn tag)
 
@@ -307,7 +315,7 @@ Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng 
 
 ### Giao diện (Bước 09, dữ liệu mẫu)
 
-- M1: đăng nhập, khóa tạm, đổi mật khẩu, bắt đổi mật khẩu, tài khoản, vai trò, nhật ký, phản hồi, chuông thông báo (S04, S15, S16, S17) - 🟡 phần còn lại ở 2.1
+- M1: đăng nhập, khóa tạm, đổi mật khẩu, bắt đổi mật khẩu, tài khoản, vai trò, nhật ký, phản hồi, chuông thông báo (S04, S15, S16, S17)
 
 - M2: vùng (xem khung trên bản đồ), chọn vùng làm việc ở mọi trang và chọn vùng ở trang công khai, nhập CSV, phiên bản dữ liệu, tải Copernicus (báo thiếu tài khoản), thống kê (S11, S12) - 🟡 phần còn lại ở 2.1, 2.3
 
@@ -319,4 +327,4 @@ Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng 
 <a id="xong-5"></a>
 - M5: chỉ số mỗi lần chạy, bảng + biểu đồ so sánh, ARI, xuất báo cáo (S03, S07, S08, S09)
 
-- M6: bản đồ nhiệt độ/độ mặn/cụm, chi tiết ô (phím mũi tên), thông tin cụm, thanh thời gian, hai bản đồ song song, vector dòng chảy, biểu đồ T-S, lọc mùa gió N1 (S01, S02) - 🟡 phần còn lại ở 2.1
+- M6: bản đồ nhiệt độ/độ mặn/cụm, chi tiết ô (phím mũi tên), thông tin cụm, thanh thời gian, hai bản đồ song song, vector dòng chảy, biểu đồ T-S, lọc mùa gió N1 (S01, S02)

@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-14 · Đồng bộ tới commit: Backend `98a1706` · Frontend `f9b7fd5` · INfra `5d1314e` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14), F2.2 phần đọc tệp .nc đã code (2026-12-14)
+> Cập nhật: 2026-12-15 · Đồng bộ tới commit: Backend `5e578b1` · Frontend `dbce561` · INfra `8e4e15d` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14), F2.2 phần đọc tệp .nc đã code (2026-12-14), Đ13 phần code (compose Prod, N3-N6, sao lưu) đã code (2026-12-15)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -13,13 +13,13 @@
 | Thành phần | Vai trò | Trạng thái |
 |---|---|---|
 | SPA React | Trang công khai (bản đồ, so sánh) + khu nghiên cứu/quản trị | ✅ đủ 17 màn hình; Đợt 1 gọi API thật (`src/services/client.ts`), phần đợt sau báo "Chưa có ở Đợt 1"; vẫn chạy được với dữ liệu mẫu (`VITE_USE_MOCK=true`) |
-| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · ✅ Đ8: F4.8 (`PublicationController`), F6.3-F6.5 (`PublicController`) · ✅ Đ9: F4.2 (`KDistanceController`), F4.9 (`TemplateController`) · ✅ Đ10: F1.6 (`AuditLogController`), F1.7 (`UserController::resetPassword`), F5.5 (`ReportController`) · ✅ Đ11: F1.8, F1.9 (`FeedbackController`) · ✅ F2.2 nhận tệp .nc (`DatasetVersionController::preview` + `NetcdfConverter`) · 🔲 🔑 F2.2 tải trực tiếp |
-| Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · 🔲 scheduler |
+| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · ✅ Đ8: F4.8 (`PublicationController`), F6.3-F6.5 (`PublicController`) · ✅ Đ9: F4.2 (`KDistanceController`), F4.9 (`TemplateController`) · ✅ Đ10: F1.6 (`AuditLogController`), F1.7 (`UserController::resetPassword`), F5.5 (`ReportController`) · ✅ Đ11: F1.8, F1.9 (`FeedbackController`) · ✅ Đ13: N6 (`QueueController`) · ✅ F2.2 nhận tệp .nc (`DatasetVersionController::preview` + `NetcdfConverter`) · 🔲 🔑 F2.2 tải trực tiếp |
+| Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · ✅ `scheduler` (chỉ Prod, `schedule:work`: dọn job lỗi quá 30 ngày, token hết hạn; `routes/console.php`) |
 | Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · ✅ NetCDF → CSV (`python/to_csv.py`, F2.2, gọi trong request preview, ~0,6 s cho 5 năm Khánh Hòa) |
 | MySQL 8.4 | 14 bảng theo ERD | ✅ 14/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels` + Đ6: `notifications` + Đ9: `config_templates` + Đ11: `feedbacks`) + bảng hệ thống framework (§9; `job_batches` dùng cho `Bus::batch` của F4.6) |
-| Redis 7 | Hàng đợi, cache, session, tiến độ lô, đếm đăng nhập sai | ✅ (trừ tiến độ lô 🔲) |
+| Redis 7 | Hàng đợi, cache, session, tiến độ lô, đếm đăng nhập sai, dữ liệu G (không TTL) | ✅ · Prod: AOF + `maxmemory` + `volatile-lru` (N5) |
 | MinIO | Tệp NetCDF/CSV, ảnh phản hồi, báo cáo | ✅ CSV gốc `raw/{region}/{sha256}.csv` (kèm `.nc` gốc cùng tên khi nhập từ NetCDF), báo cáo `reports/` (Đ10), ảnh phản hồi `feedback/{id}/` (Đ11) |
-| Nginx | Cửa vào duy nhất | ✅ dev :8080 → PHP-FPM (`INfra/nginx/default.conf`); dev giao diện qua Vite :8888 proxy `/api`, `/sanctum` |
+| Nginx | Cửa vào duy nhất | ✅ dev :8080 → PHP-FPM (`INfra/nginx/default.conf`); dev giao diện qua Vite :8888 proxy `/api`, `/sanctum` · ✅ Prod `HTTP_PORT` (`INfra/nginx/prod/`): giao diện đã dựng + `/api/v1`, `/sanctum` → PHP-FPM, brotli/gzip, cache `/assets/` 1 năm (N3) · 🔲 TLS :443 |
 
 Ba repo: `KhanhHoa-Marine-DBSCAN-Backend`, `-Frontend`, `-INfra` (nhánh `main`, đã push).
 
@@ -53,6 +53,8 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 ├── config/permissions.php                # ✅ ma trận quyền mục 7 → Gate (thay cho app/Policies/)
 ├── app/Jobs/                             # ✅ ImportDatasetJob, BuildNetworkJob, RunDbscanJob (lẻ + chế độ lô), FinalizeBatchJob (chỉ số cả lô, ARI, thông báo), GenerateReportJob (F5.5, hàng maintenance) · 🔲 DownloadCopernicusJob
 ├── app/Services/Auth/ · Audit/           # ✅ LoginService (khóa tạm), AuditLogger
+├── app/Services/Queue/                   # ✅ QueueMonitor (N6: độ dài hàng, thời gian chờ ghi qua Queue::before, failed_jobs)
+├── app/Console/Commands/                 # ✅ CreateAdmin (`khdb:create-admin`, quản trị viên đầu tiên khi triển khai)
 ├── app/Services/Import/                  # ✅ CsvRowValidator, CsvReport, CsvImporter, NetcdfConverter (F2.2: kiểm chữ ký HDF5/CDF, gọi to_csv.py, neo hàng/cột theo ô có sẵn)
 ├── app/Services/Grid/                    # ✅ GridService (lưới + giá trị tháng, cache), NetworkBuilder · 🔲 NeighborCache
 ├── app/Services/Dbscan/                  # ✅ DbscanService (ALGO_VERSION), NeighborStrategy, EuclideanNeighbors (F4.3, F4.4), NetworkNeighbors (F4.5, ε thích nghi), RunInputLoader, RunParams, KDistance (F4.2)
@@ -84,9 +86,12 @@ KhanhHoa-Marine-DBSCAN-Frontend/         ✅
 ├── public/mock/           # dữ liệu mẫu sinh từ CSV GLORYS12V1 thật (scripts/generate-mock-data.py)
 └── vite.config.ts         # cổng 8888, proxy /api, /sanctum → VITE_PROXY_TARGET (mặc định http://localhost:8080)
 
-KhanhHoa-Marine-DBSCAN-INfra/            ✅ dev
-├── docker-compose.yml · Makefile · .env.example · README.md        # ✅ (🔲 docker-compose.prod.yml)
-├── nginx/default.conf · minio/init.sh · mysql/init/01-test-database.sh   # ✅ (🔲 scripts/backup-mysql.sh)
+KhanhHoa-Marine-DBSCAN-INfra/            ✅ dev, ✅ Prod chạy thử trên máy
+├── docker-compose.yml · Makefile · .env.example · README.md        # ✅
+├── docker-compose.prod.yml · .env.prod.example                     # ✅ Prod (dự án khdb-prod, dữ liệu ở KHDB_DATA_DIR)
+├── nginx/default.conf · minio/init.sh · mysql/init/01-test-database.sh   # ✅
+├── nginx/prod/ (Dockerfile, nginx.conf, security-headers.conf)    # ✅ N3: dựng giao diện + Nginx Alpine có brotli
+└── scripts/backup.sh · restore.sh                                  # ✅ MySQL + Redis (RDB) + MinIO, giữ BACKUP_KEEP_DAYS ngày
 ```
 
 ## 4. Sơ đồ kiến trúc hệ thống
@@ -98,11 +103,11 @@ flowchart LR
     VITE["✅ Vite dev :8888<br/>proxy /api, /sanctum"]
   end
   subgraph Host["Docker compose"]
-    NGX["✅ Nginx :8080 dev / 🔲 :443 prod"]
+    NGX["✅ Nginx :8080 dev / ✅ :HTTP_PORT prod (N3) / 🔲 :443 TLS"]
     API["✅ app: Laravel 13 PHP-FPM"]
     WD["✅ worker<br/>queue default, maintenance<br/>(nhập, mạng lưới, lần chạy lẻ, báo cáo)"]
     WB["✅ worker-batch<br/>queue batch, BATCH_WORKERS bản"]
-    SCH["🔲 scheduler"]
+    SCH["✅ scheduler (Prod)"]
     PY["✅ Python 3.14<br/>metrics.py · to_csv.py"]
     DB[("✅ MySQL 8.4")]
     RD[("✅ Redis 7")]
@@ -130,6 +135,7 @@ flowchart LR
   WB -- "tiến trình con" --> PY
   PY -- "F2.2 (tùy chọn)" --> CMEMS
   SCH --> RD
+  SCH -- "dọn failed_jobs, token" --> DB
 ```
 
 ## 5. Module
@@ -259,9 +265,9 @@ Cách dùng ERD không thêm cột:
 | Phân cụm | ✅ `POST /runs` (202; trùng tham số → 200 `reused`), `GET /runs` (lọc `region_id`, `method`, `month`, `status`, `mine`, `published`), `/runs/{id}`, `/runs/{id}/labels` (nhãn theo thứ tự ô `/grid` + tóm tắt cụm), `DELETE /runs/{id}` (chỉ của mình); `DELETE /dataset-versions/{id}?confirm=1` (F2.6) · ✅ `GET /dataset-versions/{id}/k-distance?month=&k=&method=&w_*=&network_id=` (cache Redis 24 giờ); `GET/POST /batches`, `GET /batches/{id}`, `POST /batches/{id}/cancel` (Đ6); CRUD `/config-templates` (chỉ của mình, tên không trùng); `POST /runs` nhận `template_id` | R |
 | Công bố | ✅ `POST /runs/{id}/publish` (`{confirm}`; 409 `{current_id}` khi đã có bản khác), `DELETE /runs/{id}/publish` | A |
 | Đánh giá | ✅ `GET /comparison?dataset_version=&batch_id=&from=&to=` (R, A), `GET /comparison/batches?dataset_version=` (R, A), `GET /stability?dataset_version=&method=&batch_id=` (R) · ✅ `GET /reports` (của mình, phân trang), `POST /reports` (202, `{region_id, batch_id?, format: pdf|xlsx|csv, sections, from, to}`; không có lô xong → 422), `GET /reports/{id}/download` (`{filename, mime, encoding: base64, content}`; chưa xong → 409) (R) · ~~`POST /runs/{id}/metrics`~~ (bỏ: chỉ số tính trong job) | R |
-| Quản trị | ✅ `GET/POST /users`, `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm), `POST /users/{id}/reset-password` (trả mật khẩu tạm một lần), `GET /audit-logs?action=&user_id=&from=&to=&page=`, `GET /feedbacks?type=&status=&from=&to=`, `PATCH /feedbacks/{id}` (`type`, `status`, `note`, `in_roadmap`), `GET /feedbacks/{id}/images/{n}` (ảnh, `nosniff`, CSP `default-src 'none'`) | A |
+| Quản trị | ✅ `GET/POST /users`, `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm), `POST /users/{id}/reset-password` (trả mật khẩu tạm một lần), `GET /audit-logs?action=&user_id=&from=&to=&page=`, `GET /feedbacks?type=&status=&from=&to=`, `PATCH /feedbacks/{id}` (`type`, `status`, `note`, `in_roadmap`), `GET /feedbacks/{id}/images/{n}` (ảnh, `nosniff`, CSP `default-src 'none'`) · ✅ `GET /queues` (N6: `queues[]{name, pending, delayed, reserved, oldest_wait_s, recent}`, `failed{total, by_queue, latest}`) | A |
 | Thông báo | ✅ `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` (chỉ của mình) | R,A |
-| Hệ thống | ✅ `GET /health` (MySQL, Redis, MinIO; 503 khi lỗi); `/api/documentation` | Không |
+| Hệ thống | ✅ `GET /health` (MySQL, Redis, MinIO; 503 khi lỗi); `/api/documentation` (chỉ dev: Nginx Prod chỉ chuyển `/api/v1`, `/sanctum` tới PHP) | Không |
 | Danh sách bổ sung (2026-12-04, giao diện cần) | `GET /regions/{id}/dataset-versions`, `GET /regions/{id}/networks`, `GET /dataset-versions/{id}/observations?month=&page=`, `GET /batches`, `GET /reports`, `POST /notifications/read-all` | như nhóm tương ứng |
 
 Frontend gọi đúng các đường dẫn trên qua `src/services/api.ts`; ở giai đoạn dữ liệu mẫu, `src/services/mock/router.ts` giả lập cùng đường dẫn, mã lỗi (401, 403, 404, 409, 422, 429, 503) và trạng thái hàng đợi. Đổi sang API thật: `VITE_USE_MOCK=false` (compose dev đặt sẵn). Ở chế độ API thật, `client.ts` chỉ gọi các API đã có ở Đợt 1; API khác trả 501 "thuộc đợt sau" ngay ở trình duyệt, trang tương ứng hiện "Chưa có ở Đợt 1" và menu gắn nhãn "Đợt sau". ✅
@@ -372,6 +378,10 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | Frontend | `VITE_USE_MOCK` | `false` = API thật (compose dev), khác = dữ liệu mẫu |
 | Frontend | `VITE_HOST`, `VITE_PROXY_TARGET` | Vite lắng nghe; đích proxy `/api`, `/sanctum` |
 | Frontend | `VITE_TILE_URL` | Máy chủ tile nền bản đồ; `none` để tắt |
+| INfra (Prod, `.env.prod`) | `HTTP_PORT`, `PUBLIC_HOST`, `PUBLIC_SCHEME`, `SESSION_SECURE_COOKIE` | Cổng Nginx; tên miền/scheme sinh `APP_URL`, `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS` ✅ |
+| INfra (Prod) | `APP_KEY` | Khóa mã hóa Laravel, `make prod-init` sinh ✅ |
+| INfra (Prod) | `KHDB_DATA_DIR`, `BACKUP_DIR`, `BACKUP_KEEP_DAYS` | Thư mục dữ liệu MySQL/Redis/MinIO, thư mục và số ngày giữ bản sao lưu ✅ |
+| INfra (Prod) | `REDIS_MAXMEMORY`, `MINIO_CONSOLE_PORT` | Giới hạn bộ nhớ Redis (N5); cổng console MinIO trên 127.0.0.1 ✅ |
 
 ## 15. Logging
 
@@ -409,6 +419,9 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | `khdb:v1:report:{id}`, `khdb:v1:reports:user:{id}`, `khdb:v1:report:seq` | Báo cáo F5.5: tên, định dạng, nội dung, lô, trạng thái, đường dẫn MinIO, kích thước; danh sách theo người; bộ đếm id (G11) ✅ | Không hết hạn |
 | `khdb:v1:run:{id}:meta` | `algo_version`, bộ nhớ đỉnh, thời gian ghi nhãn/Python, lỗi (G1, G5) ✅ | Không hết hạn |
 | `khdb:v1:rate_limit:login:{sha1(email)}` | Đếm đăng nhập sai ✅ | 15 phút |
+| `khdb:v1:queue:wait:{hàng}` (db0, kết nối hàng đợi) | 200 lần lấy job gần nhất `{w: giây chờ, t: lúc bắt đầu}` (N6) ✅ | Không hết hạn, LTRIM 200 |
+
+✅ Prod (Đ13): N3 brotli/gzip (JS chính 252 KB → 68 KB; JSON lưới 30 KB → 6 KB), cache `/assets/` 1 năm `immutable`, `index.html` no-cache; N4 opcache `validate_timestamps=0`, `config:cache`/`route:cache`/`event:cache` khi khởi động, PHP-FPM 12 tiến trình; N5 Redis `maxmemory` 512 MB mặc định + `volatile-lru` (mọi khóa dữ liệu G dùng `Cache::forever`, chỉ cache có TTL bị xóa). Đo 2026-12-15 (400 yêu cầu, 10 đồng thời): p95 `/public/regions/36/grid` 45 → 26 ms, `/values` 37 → 21 ms, `/public/regions` 61 → 18 ms (Dev → Prod chạy thử; chi tiết ở [triển khai và sao lưu §7](../04-van-hanh/trien-khai-va-sao-luu.md)).
 
 Đo 2026-12-07 trên máy dev (30 lần/endpoint): mọi API Đợt 1 p95 ≤ 16 ms, `values` khi không có cache ~16 ms (mục tiêu ≤ 1 s). Frontend: tách gói theo route; trang công khai không nạp khu quản trị; Chart.js nạp khi cần; Leaflet canvas, tô màu lại theo mảng giá trị.
 
@@ -423,13 +436,14 @@ flowchart TB
   subgraph Dev["Máy local (Docker Desktop 28.4)"]
     d1["✅ vite :8888 · nginx :8080 · mysql :3307 · redis :6380 · minio :9010 (S3) / :9001 (console)"]
   end
-  subgraph Prod["VPS thử nghiệm (chưa có) 🔑"]
-    p1["nginx :80/:443 TLS"] --> p2["app · worker-default · worker-batch · scheduler"]
-    p2 --> p3[("mysql · redis · minio<br/>chỉ mạng nội bộ, dữ liệu trên thư mục máy chủ")]
+  subgraph Prod["Prod: đã chạy thử trên máy dev :8090; VPS thử nghiệm chưa có 🔑"]
+    p1["✅ nginx :HTTP_PORT (N3) · 🔲 :443 TLS"] --> p2["✅ app · worker · worker-batch · scheduler<br/>image Backend stage prod (N4)"]
+    p2 --> p3[("✅ mysql · redis (N5) · minio<br/>chỉ mạng nội bộ, dữ liệu ở KHDB_DATA_DIR")]
+    p3 -. "make prod-backup (cron)" .-> p4[("✅ BACKUP_DIR<br/>mysql.sql.gz · redis.rdb · minio/")]
   end
 ```
 
-✅ dev: `INfra/docker-compose.yml` + `make dev` (dựng, migrate, seed, kiểm /health); Backend gắn mã nguồn vào container, `../data` gắn chỉ đọc ở `/data`. 🔲 Compose prod; `Makefile` luôn kèm `-f docker-compose.prod.yml` cho prod (docker.md). Gắn tag `vX.Y.Z-rc.N` rồi `vX.Y.Z` đồng thời cho Backend và Frontend (deploy-workflow.md). Migration chạy `php artisan migrate --force` khi deploy. Sao lưu MySQL hằng ngày (Bước 17).
+✅ dev: `INfra/docker-compose.yml` + `make dev` (dựng, migrate, seed, kiểm /health); Backend gắn mã nguồn vào container, `../data` gắn chỉ đọc ở `/data`. ✅ Prod: `INfra/docker-compose.prod.yml` (dự án `khdb-prod`): `nginx` (image dựng giao diện từ repo Frontend qua `additional_contexts`), `app`, `worker`, `worker-batch`, `scheduler` (image Backend stage `prod`, mã đóng gói, không `.env`), `mysql`, `redis`, `minio` (không mở cổng; console MinIO chỉ 127.0.0.1); dữ liệu ở `KHDB_DATA_DIR`. `Makefile` luôn kèm `-f docker-compose.prod.yml --env-file .env.prod` (`make prod-init`, `prod-up` gồm migrate, `prod-admin`, `prod-backup`, `prod-restore`). Sao lưu hằng ngày bằng cron gọi `make prod-backup`: MySQL `mysqldump --single-transaction`, Redis RDB (khôi phục: nạp RDB khi tắt AOF rồi bật AOF), MinIO `mc mirror`; đã thử khôi phục bản Dev vào Prod, số dòng và checksum khớp ([vận hành](../04-van-hanh/trien-khai-va-sao-luu.md)). Đã chạy thử trên máy dev cổng 8090. 🔲 🔑 VPS, tên miền, TLS. Gắn tag `vX.Y.Z-rc.N` rồi `vX.Y.Z` đồng thời cho Backend và Frontend (deploy-workflow.md).
 
 ## 21. Testing
 
@@ -472,7 +486,7 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 
 ## 26. Đề xuất cải tiến
 
-Sau v1: thêm cột cho G1-G3 nếu giảng viên yêu cầu tái lập chặt; chuyển trang công khai sang bản tĩnh dựng sẵn nếu LCP chưa đạt; thêm Laravel Horizon để theo dõi hàng đợi.
+Sau v1: thêm cột cho G1-G3 nếu giảng viên yêu cầu tái lập chặt; chuyển trang công khai sang bản tĩnh dựng sẵn nếu LCP chưa đạt; ~~thêm Laravel Horizon để theo dõi hàng đợi~~ (thay bằng trang Hàng đợi N6, 2026-12-15).
 
 ## 27. Phụ lục
 
@@ -480,7 +494,8 @@ Sau v1: thêm cột cho G1-G3 nếu giảng viên yêu cầu tái lập chặt; 
 |---|---|---|
 | nginx | nginx:1.27-alpine (dev: chỉ API) | 8080 |
 | app | Backend stage dev (php:8.4-fpm-alpine) | - |
-| worker (✅ hàng default, maintenance) · worker-batch (✅ hàng batch) · scheduler (🔲) | Backend stage dev | - |
+| worker (✅ hàng default, maintenance) · worker-batch (✅ hàng batch) · scheduler (✅ chỉ Prod) | Backend stage dev (Prod: stage prod) | - |
+| nginx (Prod) | `khdb-nginx:prod` (alpine 3.22 + nginx-mod-http-brotli, giao diện đã dựng) | `HTTP_PORT` (chạy thử 8090) |
 | mysql | mysql:8.4 | 3307 |
 | redis | redis:7-alpine | 6380 |
 | minio, minio-init | pgsty/minio, pgsty/mc | 9010 (S3), 9001 (console) |
@@ -516,3 +531,4 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-14 · Backend `f4a3d2a`, Frontend `760958d` · N7 (G12): migration `2026_12_14_000001`, `DbscanService::clusterHomogeneous`/`mergeAdjacent`, `ALGO_VERSION` 1.1.0, `RunInputLoader::labels`, `ClusteringRun::METRIC_COLUMNS`, tham số `delta` ở `/runs`, `/batches`, `/config-templates`, chỉ số mới ở so sánh, báo cáo, trang công khai · mục: §9, §11.1, §25 G1, G12
 - 2026-12-14 · Backend `11ab7e0`, Frontend `c7ee691` · Đ11: bảng `feedbacks` + `FeedbackController` (F1.8 công khai, chặn 5 lần/giờ/IP; F1.9 quyền `feedbacks.manage`), ảnh MinIO `feedback/`, G13 thông tin phản hồi ở Redis, thông báo `feedback_new`/`feedback_handled`; F6.8 xác nhận chạy trên API thật, sửa canvas lớp dòng chảy không được gỡ · mục: §1, §3, §5, §9, §10, §13, §17, §18, §25
 - 2026-12-14 · Backend `98a1706`, Frontend `f9b7fd5` · F2.2 (phần không cần tài khoản): `python/to_csv.py` + `Services/Import/NetcdfConverter`, preview nhận `.nc` (gọi Python trong request), lưu `.nc` gốc trên MinIO, image thêm `py3-h5py`, cạnh API → Python ở §4 · mục: §1, §2, §3, §4, §5, §10, §11.4, §13
+- 2026-12-15 · Backend `d3389bf`, `5e578b1`, Frontend `22cfef7`, `dbce561`, INfra `8e4e15d` · Đ13 phần code: N6 `QueueController` + `QueueMonitor` (`GET /queues`, quyền `queues.read`, khóa `queue:wait:*`); image Backend stage prod (N4 opcache, cache cấu hình), lệnh `khdb:create-admin`, lịch `scheduler`; `docker-compose.prod.yml` + Nginx Prod (N3) + Redis `maxmemory`/`volatile-lru` (N5); `scripts/backup.sh`, `restore.sh`; biến `.env.prod` · mục: §1, §3, §4, §10, §14, §18, §20, §26, §27

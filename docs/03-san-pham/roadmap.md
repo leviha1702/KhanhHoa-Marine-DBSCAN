@@ -1,6 +1,6 @@
 # Roadmap
 
-> Cập nhật: 2026-12-14 · Phiên bản mới nhất: chưa gắn tag (F2.2 nhập .nc đã push: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-15 · Phiên bản mới nhất: chưa gắn tag (Đ13 phần code đã push: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
 >
 > **N7 (2026-12-14):** F4.5 thêm ngưỡng đồng nhất cụm Δ + gộp cụm kề để hết "cả vùng 1 cụm"; thêm 2 chỉ số đánh giá công bằng hơn ([chi tiết](#xong-n7)).
 >
@@ -32,7 +32,7 @@
 
 | Module | App | Trạng thái | Còn lại |
 |---|---|---|---|
-| M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); còn compose prod, sao lưu, triển khai (Đ13) |
+| M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); compose Prod, sao lưu/khôi phục [xong](#xong-d13); còn triển khai VPS 🔑, tag `v1.0.0` (Đ13) |
 | M1 Tài khoản và hệ thống (F1) | QT, NC, CK | ✅ | - (F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); F1.6, F1.7 [xong](#xong-d10); F1.8, F1.9 [xong](#xong-d11)) |
 | M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2), F2.2 nhập .nc [xong](#xong-d11); còn F2.2 tải trực tiếp 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
@@ -44,10 +44,10 @@
 |---|---|---|
 | N1 | 1/1 ✅ [xong](#xong-n1) | - |
 | N2 | 1/1 ✅ [xong](#xong-n2) | - |
-| N3 | 0/1 ⬜ | [N3](#n3) (Đ13) |
-| N4 | 0/1 ⬜ | [N4](#n4) (Đ13) |
-| N5 | 0/1 ⬜ | [N5](#n5) (Đ13) |
-| N6 | 0/1 ⬜ | [N6](#n6) (Đ13) |
+| N3 | 1/1 ✅ [xong](#xong-d13) | - |
+| N4 | 1/1 ✅ [xong](#xong-d13) | - |
+| N5 | 1/1 ✅ [xong](#xong-d13) | - |
+| N6 | 1/1 ✅ [xong](#xong-d13) | - |
 | N7 | 0/1 🟡 [phần xong](#xong-n7) | [N7](#n7): xem giao diện, chạy lại lô 60 tháng; chờ giảng viên xác nhận |
 
 ## 2. Việc cần làm
@@ -63,10 +63,10 @@
 |---|---|---|---|---|
 | <a id="n1"></a>N1 | Lọc nhanh nhóm tháng mùa gió Đông Bắc / Tây Nam trên thanh thời gian bản đồ (không đổi ERD; ranh giới tháng chờ giảng viên xác nhận) | CK | Đ3 | ✅ [xong](#xong-n1) |
 | <a id="n2"></a>N2 | Giao diện thích ứng điện thoại, máy tính bảng: không tràn ngang 320-1920 px, vùng chạm đủ lớn trên màn cảm ứng, chiều cao theo phần nhìn thấy (dvh), chừa tai thỏ | HT | Đợt 1 | ✅ [xong](#xong-n2) |
-| <a id="n3"></a>N3 | Nginx Prod: nén gzip/brotli cho API JSON và tệp tĩnh; cache dài (`Cache-Control: immutable`) cho tệp build có hash của giao diện | HT | Đ13 | ⬜ |
-| <a id="n4"></a>N4 | PHP Prod: bật opcache (không kiểm lại tệp), `php artisan config:cache`, `route:cache`; đo p95 API trước/sau | HT | Đ13 | ⬜ |
-| <a id="n5"></a>N5 | Redis Prod: đặt `maxmemory` và chính sách xóa khóa có TTL khi đầy (`volatile-lru`), giữ khóa không TTL (G1, G2, G9) và AOF | HT | Đ13 | ⬜ |
-| <a id="n6"></a>N6 | Theo dõi hàng đợi: độ dài hàng `default`, `batch`, `maintenance`, job lỗi (`failed_jobs`), thời gian chờ; xem được ở trang quản trị hoặc Laravel Horizon | QT | Đ13 | ⬜ |
+| <a id="n3"></a>N3 | Nginx Prod: nén gzip/brotli cho API JSON và tệp tĩnh; cache dài (`Cache-Control: immutable`) cho tệp build có hash của giao diện | HT | Đ13 | ✅ [xong](#xong-d13) |
+| <a id="n4"></a>N4 | PHP Prod: bật opcache (không kiểm lại tệp), `php artisan config:cache`, `route:cache`; đo p95 API trước/sau | HT | Đ13 | ✅ [xong](#xong-d13) |
+| <a id="n5"></a>N5 | Redis Prod: đặt `maxmemory` và chính sách xóa khóa có TTL khi đầy (`volatile-lru`), giữ khóa không TTL (G1, G2, G9) và AOF | HT | Đ13 | ✅ [xong](#xong-d13) |
+| <a id="n6"></a>N6 | Theo dõi hàng đợi: độ dài hàng `default`, `batch`, `maintenance`, job lỗi (`failed_jobs`), thời gian chờ; xem ở trang quản trị (không dùng Laravel Horizon) | QT | Đ13 | ✅ [xong](#xong-d13) |
 | <a id="n7"></a>N7 | F4.5 chống nối chuỗi: ngưỡng đồng nhất cụm Δ kiểu ST-DBSCAN + gộp cụm kề (tùy chọn, mặc định giao diện 0,4); F5.1 thêm "độ lệch trong cụm" và "tỷ lệ cụm lớn nhất", ghi chú Silhouette thiên về DBSCAN nền (G12, thêm 3 cột `clustering_runs`). Còn: xem giao diện, chạy lại lô 60 tháng × 3 thuật toán với Δ; chờ giảng viên xác nhận | NC, CK | ngoài đợt | 🟡 [phần xong](#xong-n7) |
 
 ### 2.3 Cần credential 🔑
@@ -99,7 +99,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | ✅ xong sớm 14/12 ([xong](#xong-d10)) |
 | [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 F1.8, F1.9, F6.8, F2.2 nhập .nc xong sớm 14/12 ([xong](#xong-d11)); còn F2.2 tải trực tiếp 🔑 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
-| [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng + [N3](#n3)-[N6](#n6), Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | ⬜ |
+| [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng + N3-N6, Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | 🟡 compose Prod, N3-N6, sao lưu/khôi phục xong sớm 15/12 ([xong](#xong-d13)); còn Bước 14 đo tải (sau Đ12), tag, triển khai 🔑 |
 
 Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi đến Đ9, Đ10. 01/01 nghỉ.
 
@@ -207,13 +207,26 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 ### Đ13 - Hiệu năng, sao lưu, bàn giao (Bước 14, 17)
 
 - Kịch bản lô 180 lần + tải song song trang công khai, trang so sánh; sao lưu và khôi phục thử MySQL; tag `v1.0.0` cho Backend và Frontend; triển khai khi có VPS 🔑.
-- Tối ưu khi lên Prod: [N3](#n3) nén + cache tệp tĩnh, [N4](#n4) opcache + cache cấu hình Laravel, [N5](#n5) giới hạn bộ nhớ Redis, [N6](#n6) theo dõi hàng đợi; đo trước/sau.
+- Tối ưu khi lên Prod: N3 nén + cache tệp tĩnh, N4 opcache + cache cấu hình Laravel, N5 giới hạn bộ nhớ Redis, N6 theo dõi hàng đợi; đo trước/sau ([xong](#xong-d13)).
+- **Trạng thái:** 🟡 phần code xong 2026-12-15; còn kịch bản lô 180 lần + tải song song (Bước 14, làm cùng kiểm thử), tag `v1.0.0`, triển khai VPS 🔑. Hướng dẫn: [triển khai và sao lưu](../04-van-hanh/trien-khai-va-sao-luu.md).
 
 ## 4. Cách thêm tính năng
 
 Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N8**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
+
+<a id="xong-d13"></a>
+### Đ13 - Prod, tối ưu, sao lưu (2026-12-15, chưa gắn tag; còn đo tải, triển khai 🔑)
+
+Kiểm chứng: PHPUnit 147/147 (QueueMonitorTest 2, CreateAdminCommandTest 1); Prod chạy thử trên máy cổng 8090, khôi phục bản sao lưu Dev vào Prod rồi chạy E2E Chromium: 50/52 đạt (2 kịch bản hỏng do chính test, cũng hỏng trên Dev). Hướng dẫn: [triển khai và sao lưu](../04-van-hanh/trien-khai-va-sao-luu.md).
+
+- Compose Prod (`INfra/docker-compose.prod.yml`): image Backend stage prod, Nginx Prod dựng giao diện, `scheduler`, MySQL/Redis/MinIO không mở cổng, dữ liệu ở `KHDB_DATA_DIR`; `make prod-init`, `prod-up`, `prod-admin` (lệnh `khdb:create-admin` tạo quản trị viên đầu tiên) (Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`)
+- N3 Nginx Prod: brotli + gzip (tệp tĩnh nén sẵn, JSON nén khi trả; JS chính 252 KB → 68 KB), `/assets/` cache 1 năm `immutable`, `index.html` no-cache
+- N4 PHP Prod: opcache không kiểm lại tệp, `config:cache`, `route:cache`, `event:cache` khi khởi động; p95 API công khai Dev → Prod: 45 → 26 ms (lưới), 37 → 21 ms (giá trị tháng), 61 → 18 ms (danh sách vùng)
+- N5 Redis Prod: `maxmemory` (mặc định 512 MB) + `volatile-lru`, giữ AOF; dữ liệu G đều không TTL nên không bị xóa
+- N6 Theo dõi hàng đợi: trang Quản trị → Hàng đợi (`GET /queues`): đang chờ, đang chạy, hẹn giờ, chờ lâu nhất, chờ TB/p95 của 200 job gần nhất, 20 job lỗi gần nhất, cảnh báo job chờ quá 5 phút; tự làm mới 10 giây (Backend `d3389bf`, Frontend `22cfef7`)
+- Sao lưu/khôi phục (Bước 17): `make backup`/`prod-backup` gồm MySQL, Redis (dữ liệu G), MinIO, giữ 7 ngày; `make restore`/`prod-restore`; đã khôi phục bản Dev vào Prod, số dòng, checksum bảng, khóa Redis, tệp MinIO khớp
 
 <a id="xong-d11"></a>
 ### Đ11 - phản hồi và vector dòng chảy (2026-12-14, chưa gắn tag; F2.2 tải trực tiếp 🔑 chưa làm)

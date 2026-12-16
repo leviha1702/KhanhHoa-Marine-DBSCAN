@@ -335,7 +335,7 @@ Kiểm chứng: PHPUnit 54/54, Playwright theo vai trò khách/admin/researcher/
 <a id="xong-n8"></a>
 - N8 ε riêng từng thuật toán trong lô (2026-12-16, Backend `3313000`, Frontend `6684275`): PHPUnit 148/148. ε gợi ý k-distance (MinPts 6, trung vị 60 tháng): nền 0,30 (0,16-0,64), có không gian 0,42 (0,30-0,71), cải tiến 0,59 (0,37-1,00). Lô #6 trên Dev (180 lần chạy, 19 giây, 0 lỗi, w_x 0,5, mạng #24 8 hướng h 1, Δ 0,4) đã công bố thay bản cũ. Trung bình 60 tháng (nền / có không gian / cải tiến): số cụm 2,5 / 2,2 / 29,4; cụm lớn nhất 95% / 96% / 29%; độ lệch trong cụm 1,15 / 1,20 / 0,25; nhiễu 3,4% / 2,6% / 6,5%; Silhouette 0,43 / 0,30 / 0,10; thời gian 59 / 92 / 6 ms
 <a id="xong-n7"></a>
-- N7 Δ đồng nhất cụm cho F4.5 + 2 chỉ số F5.1 (2026-12-14, Backend `f4a3d2a`, Frontend `760958d`): PHPUnit 134/134 (F4.3, F4.4 vẫn khớp sklearn), build giao diện đạt; chạy thật trên Dev 07/2023, ε 0,32, MinPts 6: không Δ 2 cụm, cụm lớn nhất 85%; Δ 0,4: 29 cụm, cụm lớn nhất 15%, độ lệch trong cụm 1,11 → 0,25, nhiễu 13% → 15% - 🟡 phần còn lại ở 2.2
+- N7 Δ đồng nhất cụm cho F4.5 + 2 chỉ số F5.1 (2026-12-14, Backend `f4a3d2a`, Frontend `760958d`): PHPUnit 134/134 (F4.3, F4.4 vẫn khớp sklearn), build giao diện đạt; chạy thật trên Dev 07/2023, ε 0,32, MinPts 6: không Δ 2 cụm, cụm lớn nhất 85%; Δ 0,4: 29 cụm, cụm lớn nhất 15%, độ lệch trong cụm 1,11 → 0,25, nhiễu 13% → 15%; 2026-12-16 số mảnh F5.1 đổi sang kề 8 hướng (theo cạnh chéo của mạng lưới, Backend `7066416`), lệnh `khdb:recompute-metrics` tính lại 452 lần chạy trên Dev, lô #6 số mảnh nền/không gian/cải tiến 1,52/1,29/1,00 - 🟡 phần còn lại ở 2.2
 
 Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng Playwright ngày 2026-12-04:
 

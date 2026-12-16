@@ -1,8 +1,10 @@
 # Roadmap
 
-> Cập nhật: 2026-12-15 · Phiên bản mới nhất: chưa gắn tag (Đ13 phần code đã push: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-16 · Phiên bản mới nhất: chưa gắn tag (N8 đã push: Backend `3313000`, Frontend `6684275`; Đ13 phần code: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
 >
 > **N7 (2026-12-14):** F4.5 thêm ngưỡng đồng nhất cụm Δ + gộp cụm kề để hết "cả vùng 1 cụm"; thêm 2 chỉ số đánh giá công bằng hơn ([chi tiết](#xong-n7)).
+>
+> **N8 (2026-12-16):** lô so sánh công bằng: mỗi thuật toán một ε gợi ý riêng (nền 0,30 · có không gian 0,42 · cải tiến 0,59 + Δ 0,4), 60 tháng, đã công bố thay bản cũ ([kết quả](#xong-n8)).
 >
 > **Đ11 (2026-12-14):** gửi phản hồi kèm ảnh (không cần đăng nhập), quản lý phản hồi, vector dòng chảy: F1.8, F1.9, F6.8 ([chi tiết](#xong-d11)); F2.2 phần nhập tệp .nc (tự chuyển sang CSV) cũng xong; còn tải trực tiếp 🔑 cần tài khoản Copernicus.
 >
@@ -48,7 +50,8 @@
 | N4 | 1/1 ✅ [xong](#xong-d13) | - |
 | N5 | 1/1 ✅ [xong](#xong-d13) | - |
 | N6 | 1/1 ✅ [xong](#xong-d13) | - |
-| N7 | 0/1 🟡 [phần xong](#xong-n7) | [N7](#n7): xem giao diện, chạy lại lô 60 tháng; chờ giảng viên xác nhận |
+| N7 | 0/1 🟡 [phần xong](#xong-n7) | [N7](#n7): chờ giảng viên xác nhận Δ |
+| N8 | 1/1 ✅ [xong](#xong-n8) | - |
 
 ## 2. Việc cần làm
 
@@ -67,7 +70,8 @@
 | <a id="n4"></a>N4 | PHP Prod: bật opcache (không kiểm lại tệp), `php artisan config:cache`, `route:cache`; đo p95 API trước/sau | HT | Đ13 | ✅ [xong](#xong-d13) |
 | <a id="n5"></a>N5 | Redis Prod: đặt `maxmemory` và chính sách xóa khóa có TTL khi đầy (`volatile-lru`), giữ khóa không TTL (G1, G2, G9) và AOF | HT | Đ13 | ✅ [xong](#xong-d13) |
 | <a id="n6"></a>N6 | Theo dõi hàng đợi: độ dài hàng `default`, `batch`, `maintenance`, job lỗi (`failed_jobs`), thời gian chờ; xem ở trang quản trị (không dùng Laravel Horizon) | QT | Đ13 | ✅ [xong](#xong-d13) |
-| <a id="n7"></a>N7 | F4.5 chống nối chuỗi: ngưỡng đồng nhất cụm Δ kiểu ST-DBSCAN + gộp cụm kề (tùy chọn, mặc định giao diện 0,4); F5.1 thêm "độ lệch trong cụm" và "tỷ lệ cụm lớn nhất", ghi chú Silhouette thiên về DBSCAN nền (G12, thêm 3 cột `clustering_runs`). Còn: xem giao diện, chạy lại lô 60 tháng × 3 thuật toán với Δ; chờ giảng viên xác nhận | NC, CK | ngoài đợt | 🟡 [phần xong](#xong-n7) |
+| <a id="n7"></a>N7 | F4.5 chống nối chuỗi: ngưỡng đồng nhất cụm Δ kiểu ST-DBSCAN + gộp cụm kề (tùy chọn, mặc định giao diện 0,4); F5.1 thêm "độ lệch trong cụm" và "tỷ lệ cụm lớn nhất", ghi chú Silhouette thiên về DBSCAN nền (G12, thêm 3 cột `clustering_runs`). Đã chạy lô 60 tháng × 3 thuật toán với Δ 0,4 ([N8](#xong-n8)). Còn: chờ giảng viên xác nhận Δ (29 cụm/tháng có thể là chia nhỏ quá) | NC, CK | ngoài đợt | 🟡 [phần xong](#xong-n7) |
+| <a id="n8"></a>N8 | F4.6 so sánh công bằng: lô nhận ε riêng cho từng thuật toán (`eps_by_method`, thường lấy ε gợi ý k-distance của từng thuật toán), cả lô vẫn là một tập so sánh F5.2-F5.4 | NC | ngoài đợt | ✅ [xong](#xong-n8) |
 
 ### 2.3 Cần credential 🔑
 
@@ -212,7 +216,7 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 
 ## 4. Cách thêm tính năng
 
-Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N8**). Cần tài khoản/hạ tầng ngoài → 2.3.
+Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N9**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
 
@@ -328,6 +332,8 @@ Kiểm chứng: PHPUnit 54/54, Playwright theo vai trò khách/admin/researcher/
 - N1 Lọc nhanh tháng gió mùa Đông Bắc (11-4) / Tây Nam (5-10) trên thanh thời gian
 <a id="xong-n2"></a>
 - N2 Giao diện thích ứng điện thoại, máy tính bảng (Frontend `3c49de8`); đo bằng Playwright 10 cỡ màn hình × 11 trang × 4 vai trò
+<a id="xong-n8"></a>
+- N8 ε riêng từng thuật toán trong lô (2026-12-16, Backend `3313000`, Frontend `6684275`): PHPUnit 148/148. ε gợi ý k-distance (MinPts 6, trung vị 60 tháng): nền 0,30 (0,16-0,64), có không gian 0,42 (0,30-0,71), cải tiến 0,59 (0,37-1,00). Lô #6 trên Dev (180 lần chạy, 19 giây, 0 lỗi, w_x 0,5, mạng #24 8 hướng h 1, Δ 0,4) đã công bố thay bản cũ. Trung bình 60 tháng (nền / có không gian / cải tiến): số cụm 2,5 / 2,2 / 29,4; cụm lớn nhất 95% / 96% / 29%; độ lệch trong cụm 1,15 / 1,20 / 0,25; nhiễu 3,4% / 2,6% / 6,5%; Silhouette 0,43 / 0,30 / 0,10; thời gian 59 / 92 / 6 ms
 <a id="xong-n7"></a>
 - N7 Δ đồng nhất cụm cho F4.5 + 2 chỉ số F5.1 (2026-12-14, Backend `f4a3d2a`, Frontend `760958d`): PHPUnit 134/134 (F4.3, F4.4 vẫn khớp sklearn), build giao diện đạt; chạy thật trên Dev 07/2023, ε 0,32, MinPts 6: không Δ 2 cụm, cụm lớn nhất 85%; Δ 0,4: 29 cụm, cụm lớn nhất 15%, độ lệch trong cụm 1,11 → 0,25, nhiễu 13% → 15% - 🟡 phần còn lại ở 2.2
 

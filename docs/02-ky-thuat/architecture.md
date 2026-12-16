@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-16 · Đồng bộ tới commit: Backend `7066416` · Frontend `6684275` · INfra `8e4e15d` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14), F2.2 phần đọc tệp .nc đã code (2026-12-14), Đ13 phần code (compose Prod, N3-N6, sao lưu) đã code (2026-12-15), số mảnh F5.1 kề 8 hướng đã code (2026-12-16)
+> Cập nhật: 2026-12-16 · Đồng bộ tới commit: Backend `1da5aaf` · Frontend `435c1fa` · INfra `97e9cc4` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14), F2.2 phần đọc tệp .nc đã code (2026-12-14), Đ13 phần code (compose Prod, N3-N6, sao lưu) đã code (2026-12-15), số mảnh F5.1 kề 8 hướng đã code (2026-12-16), F2.2 tải trực tiếp Copernicus đã code (2026-12-16, chờ tài khoản hợp lệ để tải thật)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -13,9 +13,9 @@
 | Thành phần | Vai trò | Trạng thái |
 |---|---|---|
 | SPA React | Trang công khai (bản đồ, so sánh) + khu nghiên cứu/quản trị | ✅ đủ 17 màn hình; Đợt 1 gọi API thật (`src/services/client.ts`), phần đợt sau báo "Chưa có ở Đợt 1"; vẫn chạy được với dữ liệu mẫu (`VITE_USE_MOCK=true`) |
-| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · ✅ Đ8: F4.8 (`PublicationController`), F6.3-F6.5 (`PublicController`) · ✅ Đ9: F4.2 (`KDistanceController`), F4.9 (`TemplateController`) · ✅ Đ10: F1.6 (`AuditLogController`), F1.7 (`UserController::resetPassword`), F5.5 (`ReportController`) · ✅ Đ11: F1.8, F1.9 (`FeedbackController`) · ✅ Đ13: N6 (`QueueController`) · ✅ F2.2 nhận tệp .nc (`DatasetVersionController::preview` + `NetcdfConverter`) · 🔲 🔑 F2.2 tải trực tiếp |
+| API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · ✅ Đ8: F4.8 (`PublicationController`), F6.3-F6.5 (`PublicController`) · ✅ Đ9: F4.2 (`KDistanceController`), F4.9 (`TemplateController`) · ✅ Đ10: F1.6 (`AuditLogController`), F1.7 (`UserController::resetPassword`), F5.5 (`ReportController`) · ✅ Đ11: F1.8, F1.9 (`FeedbackController`) · ✅ Đ13: N6 (`QueueController`) · ✅ F2.2 nhận tệp .nc (`DatasetVersionController::preview` + `NetcdfConverter`) · ✅ F2.2 tải trực tiếp (`CopernicusDownloadController` + `DownloadCopernicusJob`; tài khoản trong `.env` Dev bị Copernicus từ chối 2026-12-16, chưa tải thật) |
 | Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · ✅ `scheduler` (chỉ Prod, `schedule:work`: dọn job lỗi quá 30 ngày, token hết hạn; `routes/console.php`) |
-| Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · ✅ NetCDF → CSV (`python/to_csv.py`, F2.2, gọi trong request preview, ~0,6 s cho 5 năm Khánh Hòa) |
+| Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · ✅ NetCDF → CSV (`python/to_csv.py`, F2.2, gọi trong request preview, ~0,6 s cho 5 năm Khánh Hòa) · ✅ tải Copernicus (`python/download_copernicus.py`, venv `/opt/copernicus`, chạy trong `worker`) |
 | MySQL 8.4 | 14 bảng theo ERD | ✅ 14/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels` + Đ6: `notifications` + Đ9: `config_templates` + Đ11: `feedbacks`) + bảng hệ thống framework (§9; `job_batches` dùng cho `Bus::batch` của F4.6) |
 | Redis 7 | Hàng đợi, cache, session, tiến độ lô, đếm đăng nhập sai, dữ liệu G (không TTL) | ✅ · Prod: AOF + `maxmemory` + `volatile-lru` (N5) |
 | MinIO | Tệp NetCDF/CSV, ảnh phản hồi, báo cáo | ✅ CSV gốc `raw/{region}/{sha256}.csv` (kèm `.nc` gốc cùng tên khi nhập từ NetCDF), báo cáo `reports/` (Đ10), ảnh phản hồi `feedback/{id}/` (Đ11) |
@@ -36,7 +36,7 @@ Ba repo: `KhanhHoa-Marine-DBSCAN-Backend`, `-Frontend`, `-INfra` (nhánh `main`,
 | Báo cáo | dompdf/dompdf (PDF; biểu đồ, bản đồ vẽ bằng SVG ở máy chủ), openspout/openspout (Excel, CSV) | ^3.1, ^4.28 | ✅ (`app/Services/Reports/ReportBuilder.php`; dùng thẳng dompdf thay cho gói bọc barryvdh) |
 | CSDL | MySQL (InnoDB, utf8mb4) | 8.4 | ✅ |
 | Cache/queue | Redis | 7 | ✅ |
-| Python | numpy, scikit-learn (gói Alpine `py3-scikit-learn` 1.5.2 trong image; máy dev sinh fixture bằng 1.7.2, `python/requirements.txt`) · h5py (gói Alpine `py3-h5py`, đọc NetCDF4/HDF5; NetCDF3 đọc bằng `scipy.io.netcdf_file`) · 🔲 copernicusmarine (F2.2 tải trực tiếp) | Python 3.14 (image), 3.13 (máy dev) | ✅ F5.1, fixture 10.4, F2.2 đọc .nc · 🔲 🔑 F2.2 tải |
+| Python | numpy, scikit-learn (gói Alpine `py3-scikit-learn` 1.5.2 trong image; máy dev sinh fixture bằng 1.7.2, `python/requirements.txt`) · h5py (gói Alpine `py3-h5py`, đọc NetCDF4/HDF5; NetCDF3 đọc bằng `scipy.io.netcdf_file`) · copernicusmarine 2.5.2 (venv `/opt/copernicus` `--system-site-packages`, dùng chung `py3-xarray`, `py3-pyarrow`, `py3-pydantic`, `py3-boto3` của Alpine; `numcodecs` biên dịch lúc build rồi gỡ `build-base`) | Python 3.14 (image), 3.13 (máy dev) | ✅ F5.1, fixture 10.4, F2.2 đọc .nc, F2.2 tải |
 | Frontend | React + Vite + TypeScript, React Router, TanStack Query, axios; font Be Vietnam Pro qua `@fontsource` (không gọi Google Fonts) | React 19.3, Vite 8.4, TypeScript 7.0, React Router 7.18, TanStack Query 5.108 | ✅ |
 | Bản đồ, biểu đồ | Leaflet (`L.canvas`) + react-leaflet; Chart.js + react-chartjs-2 | Leaflet 1.9, react-leaflet 5, Chart.js 4.6 | ✅ |
 | Hạ tầng | Docker compose, Nginx 1.27, Makefile; MinIO bản fork `pgsty/minio`, `pgsty/mc` (MinIO ngừng phát hành image công khai từ 10/2025) | Docker 28.4 | ✅ dev · 🔲 prod |
@@ -51,11 +51,11 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 ├── app/Http/Controllers/Api/V1/          # ✅ Auth, User, Region, DatasetVersion, DataStats, Network, Public, Health, OpenApi (Swagger)
 ├── app/Http/Resources/ · Middleware/     # ✅ UserResource, RegionResource, DatasetVersionResource · EnsureUserIsActive
 ├── config/permissions.php                # ✅ ma trận quyền mục 7 → Gate (thay cho app/Policies/)
-├── app/Jobs/                             # ✅ ImportDatasetJob, BuildNetworkJob, RunDbscanJob (lẻ + chế độ lô), FinalizeBatchJob (chỉ số cả lô, ARI, thông báo), GenerateReportJob (F5.5, hàng maintenance) · 🔲 DownloadCopernicusJob
+├── app/Jobs/                             # ✅ ImportDatasetJob, BuildNetworkJob, RunDbscanJob (lẻ + chế độ lô), FinalizeBatchJob (chỉ số cả lô, ARI, thông báo), GenerateReportJob (F5.5, hàng maintenance), DownloadCopernicusJob (F2.2 tải trực tiếp, hàng maintenance)
 ├── app/Services/Auth/ · Audit/           # ✅ LoginService (khóa tạm), AuditLogger
 ├── app/Services/Queue/                   # ✅ QueueMonitor (N6: độ dài hàng, thời gian chờ ghi qua Queue::before, failed_jobs)
 ├── app/Console/Commands/                 # ✅ CreateAdmin (`khdb:create-admin`, quản trị viên đầu tiên khi triển khai), RecomputeMetrics (`khdb:recompute-metrics`, tính lại chỉ số F5.1 từ nhãn đã lưu)
-├── app/Services/Import/                  # ✅ CsvRowValidator, CsvReport, CsvImporter, NetcdfConverter (F2.2: kiểm chữ ký HDF5/CDF, gọi to_csv.py, neo hàng/cột theo ô có sẵn)
+├── app/Services/Import/                  # ✅ CsvRowValidator, CsvReport, CsvImporter, NetcdfConverter (F2.2: kiểm chữ ký HDF5/CDF, gọi to_csv.py, neo hàng/cột theo ô có sẵn, `preview()` dùng chung cho tải lên và tải trực tiếp), CopernicusDownloader (F2.2: gọi download_copernicus.py, trạng thái lần tải ở cache)
 ├── app/Services/Grid/                    # ✅ GridService (lưới + giá trị tháng, cache), NetworkBuilder · 🔲 NeighborCache
 ├── app/Services/Dbscan/                  # ✅ DbscanService (ALGO_VERSION), NeighborStrategy, EuclideanNeighbors (F4.3, F4.4), NetworkNeighbors (F4.5, ε thích nghi), RunInputLoader, RunParams, KDistance (F4.2)
 ├── app/Services/Metrics/                 # ✅ PythonMetricsClient (F5.1), AriCalculator (F5.4, khớp sklearn)
@@ -66,7 +66,7 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 ├── app/Models/                           # ✅ User, AuditLog, Region, DatasetVersion, Cell, Observation, GridNetwork, GridEdge, ClusteringRun, ClusterLabel, Feedback (Đ11)
 ├── database/migrations/                  # ✅ 8 bảng ERD Đợt 1 + run_batches, clustering_runs, cluster_labels (Đ5) + personal_access_tokens, failed_jobs, job_batches
 ├── database/seeders/                     # ✅ DevAccountSeeder: 1 tài khoản/vai trò, chỉ APP_ENV local/testing
-├── python/                               # ✅ metrics.py (F5.1), make_sklearn_fixtures.py (10.4), requirements.txt, to_csv.py (F2.2), make_netcdf_fixtures.py
+├── python/                               # ✅ metrics.py (F5.1), make_sklearn_fixtures.py (10.4), requirements.txt, to_csv.py (F2.2), download_copernicus.py (F2.2 tải trực tiếp), make_netcdf_fixtures.py
 ├── tests/Unit/ · tests/fixtures/sklearn/ # ✅ DbscanSklearnTest (5 fixture sklearn trên dữ liệu thật), DbscanNetworkTest
 ├── tests/Feature/                        # ✅ Auth, RoleMatrix, UserManagement, RegionDataset, NetworkAndPublic, RealDataIntegrity, MinioStorage, Run, PythonMetrics
 ├── docker/ (php.ini, entrypoint.sh)      # ✅
@@ -108,7 +108,7 @@ flowchart LR
     WD["✅ worker<br/>queue default, maintenance<br/>(nhập, mạng lưới, lần chạy lẻ, báo cáo)"]
     WB["✅ worker-batch<br/>queue batch, BATCH_WORKERS bản"]
     SCH["✅ scheduler (Prod)"]
-    PY["✅ Python 3.14<br/>metrics.py · to_csv.py"]
+    PY["✅ Python 3.14<br/>metrics.py · to_csv.py<br/>download_copernicus.py"]
     DB[("✅ MySQL 8.4")]
     RD[("✅ Redis 7")]
     S3[("✅ MinIO bucket khdb<br/>console :9001")]
@@ -133,7 +133,7 @@ flowchart LR
   WD -- "CSV gốc, báo cáo reports/" --> S3
   WD -- "tiến trình con" --> PY
   WB -- "tiến trình con" --> PY
-  PY -- "F2.2 (tùy chọn)" --> CMEMS
+  PY -- "F2.2 tải trực tiếp: HTTPS, tài khoản qua env" --> CMEMS
   SCH --> RD
   SCH -- "dọn failed_jobs, token" --> DB
 ```
@@ -144,7 +144,7 @@ flowchart LR
 |---|---|---|---|---|
 | Auth & Users | Đăng nhập/đăng xuất, đổi mật khẩu, khóa tạm, tài khoản, vai trò, nhật ký | F1.1-F1.7 | `Api/V1/AuthController`, `UserController`, `AuditLogController`, `Services/Auth/LoginService`, `config/permissions.php` | ✅ F1.1-F1.5 · ✅ F1.6 xem nhật ký (lọc nhóm thao tác, người, khoảng ngày) · ✅ F1.7 cấp mật khẩu tạm + cờ bắt đổi (G2) |
 | Feedback & Notifications | Gửi/quản lý phản hồi, thông báo trong ứng dụng | F1.8-F1.10 | `FeedbackController`, `NotificationController` | ✅ F1.10 (`NotificationController`, `Models/Notification`) · ✅ F1.8 gửi phản hồi không cần đăng nhập, tối đa 3 ảnh · ✅ F1.9 lọc, xem ảnh, đổi trạng thái, ghi chú, cờ roadmap (`FeedbackController`, `Models/Feedback`, S17) |
-| Regions & Datasets | Vùng, nhập CSV, tiền xử lý, phiên bản dữ liệu, thống kê, tải Copernicus | F2.1-F2.6 | `RegionController`, `DatasetVersionController`, `DataStatsController`, `ImportDatasetJob`, `Services/Import` (gồm `NetcdfConverter`) · 🔲 `DownloadCopernicusJob` | ✅ F2.1, F2.2 nhận .nc, F2.3-F2.6 · 🔲 🔑 F2.2 tải trực tiếp |
+| Regions & Datasets | Vùng, nhập CSV, tiền xử lý, phiên bản dữ liệu, thống kê, tải Copernicus | F2.1-F2.6 | `RegionController`, `DatasetVersionController`, `DataStatsController`, `ImportDatasetJob`, `Services/Import` (gồm `NetcdfConverter`) · `DownloadCopernicusJob`, `CopernicusDownloadController` | ✅ F2.1, F2.2 nhận .nc và tải trực tiếp, F2.3-F2.6 |
 | Grid Network | Sinh nút, cạnh, khoảng cách; danh sách láng giềng h bước | F3.1-F3.4 | `NetworkController`, `BuildNetworkJob`, `Services/Grid/NetworkBuilder` | ✅ F3.1-F3.4 · 🔲 danh sách láng giềng h bước (dùng ở F4.5) |
 | Clustering | Cấu hình, gợi ý tham số, 3 thuật toán, lô, lịch sử, mẫu cấu hình | F4.1-F4.7, F4.9 | `RunController`, `BatchController`, `TemplateController`, `RunDbscanJob`, `Services/Dbscan` | ✅ F4.1, F4.3-F4.5, F4.7 (`RunController`, `RunDbscanJob`, `Services/Dbscan`) · ✅ F4.6 (`BatchController`, `FinalizeBatchJob`, `Models/RunBatch`, `Services/Dbscan/RunParams`) · ✅ F4.2 (`KDistanceController`, `Services/Dbscan/KDistance`), F4.9 (`TemplateController`, `Models/ConfigTemplate`) |
 | Publication | Công bố/hủy công bố, cache bản công bố | F4.8 | `PublicationController`, `Services/Publication` | ✅ (`PublicationController`, `PublishService`) |
@@ -261,7 +261,7 @@ Cách dùng ERD không thêm cột:
 |---|---|---|
 | Auth | ✅ `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/session` (công khai); `POST /auth/token` (chỉ dev) | Không / V,R,A |
 | Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · ✅ `/public/regions/{id}/comparison?from=&to=` (chỉ bản công bố, cache Redis 10 phút) · ✅ `/clusters?month=&method=` (F6.3, F6.5; 404 khi chưa công bố), `/cells/{cellId}?month=` (F6.4); `/public/regions` chỉ vùng có bản công bố (R3); `/months` kèm `published` theo thuật toán · 🔲 `POST /feedbacks` | Không |
-| Vùng, dữ liệu | ✅ `GET/POST/PATCH /regions`; `POST /regions/{id}/dataset-versions/preview` (multipart CSV hoặc NetCDF `.nc`, kiểm tệp + lưu MinIO); `POST /regions/{id}/dataset-versions` (`{upload_id, code?, on_duplicate}` → 202); `GET/PATCH/DELETE /dataset-versions/{id}`; `GET /dataset-versions/{id}/stats`, `/observations` · 🔲 `POST /regions/{id}/downloads` | A (đọc vùng, phiên bản, stats: R,A) |
+| Vùng, dữ liệu | ✅ `GET/POST/PATCH /regions`; `POST /regions/{id}/dataset-versions/preview` (multipart CSV hoặc NetCDF `.nc`, kiểm tệp + lưu MinIO); `POST /regions/{id}/dataset-versions` (`{upload_id, code?, on_duplicate}` → 202); `GET/PATCH/DELETE /dataset-versions/{id}`; `GET /dataset-versions/{id}/stats`, `/observations` · ✅ F2.2 `GET/POST /regions/{id}/downloads` (`{month_from, month_to}` → 202; 409 vùng đang có lần tải chưa xong, 422 khoảng tháng sai/quá 120 tháng/trước 1993-01, 503 thiếu tài khoản), `GET /regions/{id}/downloads/{uuid}` (quyền `datasets.write`) | A (đọc vùng, phiên bản, stats: R,A) |
 | Mạng lưới | ✅ `POST /regions/{id}/networks` (202); `GET /regions/{id}/networks`, `/networks/{id}`, `/networks/{id}/edges?month=&alpha=&beta=&gamma=` | A / R,A |
 | Phân cụm | ✅ `POST /runs` (202; trùng tham số → 200 `reused`), `GET /runs` (lọc `region_id`, `method`, `month`, `status`, `mine`, `published`), `/runs/{id}`, `/runs/{id}/labels` (nhãn theo thứ tự ô `/grid` + tóm tắt cụm), `DELETE /runs/{id}` (chỉ của mình); `DELETE /dataset-versions/{id}?confirm=1` (F2.6) · ✅ `GET /dataset-versions/{id}/k-distance?month=&k=&method=&w_*=&network_id=` (cache Redis 24 giờ); `GET/POST /batches` (N8: `eps_by_method` ε riêng từng thuật toán), `GET /batches/{id}`, `POST /batches/{id}/cancel` (Đ6); CRUD `/config-templates` (chỉ của mình, tên không trùng); `POST /runs` nhận `template_id` | R |
 | Công bố | ✅ `POST /runs/{id}/publish` (`{confirm}`; 409 `{current_id}` khi đã có bản khác), `DELETE /runs/{id}/publish` | A |
@@ -320,6 +320,8 @@ sequenceDiagram
 
 **Tệp NetCDF (F2.2, không cần tài khoản):** tệp `.nc` ở Bước 1 được kiểm chữ ký (HDF5 hoặc CDF, sai → 422) → `NetcdfConverter` chạy `python/to_csv.py` (timeout 120 s): giải mã `scale_factor`/`add_offset`/`_FillValue`, lấy tầng depth đầu tiên, đánh `row`/`col` neo theo ô có (row, col) nhỏ nhất của vùng (vùng chưa có ô thì neo góc tây nam của tệp), bỏ ô-tháng thiếu thetao/so (đất liền) và ô nằm ngoài lưới → CSV tạm đi tiếp đúng luồng kiểm tra CSV ở trên → lưu thêm `.nc` gốc cạnh CSV, trả `source` (số tháng, ô, dòng bị bỏ). Xóa phiên bản thì xóa cả hai tệp. Tệp thật Khánh Hòa 2020-2024: 64.560 dòng trong 0,6 s, khớp tuyệt đối `data/copernicus/khanh_hoa_2020_2024.csv`.
 
+**Tải trực tiếp (F2.2, cần tài khoản Copernicus Marine):** `POST /regions/{id}/downloads` kiểm khoảng tháng và tài khoản, khóa theo vùng (một lần tải chưa xong mỗi vùng) → `DownloadCopernicusJob` (hàng `maintenance`, timeout 1.200 s): `CopernicusDownloader` chạy `python/download_copernicus.py` bằng venv `/opt/copernicus` (`copernicusmarine.subset`, bộ `cmems_mod_glo_phy_my_0.083deg_P1M-m`, thetao, so, uo, vo, tầng 0,494 m, khung = khung tọa độ vùng; tài khoản chỉ truyền qua biến môi trường của tiến trình) → `.nc` tạm → `NetcdfConverter::preview` như tệp tải lên → lưu bản xem trước (có `source.origin = copernicus`) vào trạng thái lần tải. Trạng thái: `queued` → `downloading` → `converting` → `done` hoặc `failed` (mã lỗi `credentials`, `network`, `request`, `convert`, `unknown`). Giao diện hỏi 2 s/lần, xong thì mở cùng hộp xem trước; người quản trị xác nhận bằng Bước 2 với `upload_id`. Kiểm thật 2026-12-16: tài khoản trong `.env` Dev bị từ chối (`InvalidUsernameOrPassword`, cả `copernicusmarine login --check-credentials-valid`), hệ thống báo đúng lỗi `credentials`; chưa đối chiếu được dữ liệu tải thật.
+
 ### 11.5 Xuất báo cáo (F5.5) ✅
 
 `POST /reports` (quyền `reports.write`) → chọn lô (`batch_id` hoặc lô xong gần nhất của phiên bản đang dùng; không có → 422) → ghi `report:{id}` trạng thái `queued` (G11) + `audit_logs` `report.create` → 202 → `GenerateReportJob` (hàng `maintenance`) → `ReportBuilder` đọc kết quả đã lưu qua `ComparisonService` (cấu hình lô, chỉ số theo tháng và trung bình, ARI, nhãn tháng cuối của 3 phương pháp), không chạy lại thuật toán → PDF (dompdf, biểu đồ đường và bản đồ cụm vẽ SVG), Excel (mỗi nội dung một trang tính) hoặc CSV (openspout) → MinIO `reports/{user}/{id}.{ext}` → `done` + kích thước (lỗi → `failed`, ghi log). `GET /reports/{id}/download` chỉ cho chủ báo cáo, trả base64 trong JSON. PNG từng biểu đồ, bản đồ xuất ở trình duyệt (ghép các canvas). Đo trên máy dev: PDF 42 KB, Excel 54 KB, CSV 52 KB, tạo trong 1-4 giây.
@@ -353,13 +355,13 @@ Frontend: `pages → features → services (API client, TanStack Query) → hook
 
 | Dịch vụ | Dùng cho | Cách gọi | Trạng thái |
 |---|---|---|---|
-| Copernicus Marine (GLORYS12V1) | F2.2 tải NetCDF (Could; dữ liệu Khánh Hòa đã có sẵn) | `copernicusmarine` trong `DownloadCopernicusJob` → `to_csv.py` | 🔲 🔑 cần tài khoản; hiện người dùng tải `.nc` thủ công rồi nhập qua preview (✅ `to_csv.py`) |
+| Copernicus Marine (GLORYS12V1) | F2.2 tải NetCDF (Could; dữ liệu Khánh Hòa đã có sẵn) | `python/download_copernicus.py` (copernicusmarine 2.5.2) trong `DownloadCopernicusJob` → `to_csv.py` | ✅ đã code, test giả lập lần tải; ⚠️ tài khoản Dev bị từ chối 2026-12-16, chưa tải thật. Vẫn nhập được `.nc` tải thủ công qua preview |
 | MinIO (S3) | Tệp gốc, ảnh, báo cáo | Laravel Storage driver S3, path-style (`throw: true`) | ✅ CSV gốc `raw/`, báo cáo `reports/{user}/{id}.{ext}` (chỉ tải qua API có kiểm chủ sở hữu), ảnh phản hồi `feedback/{id}/{n}.{ext}` (chỉ quản trị viên xem qua API) |
 | OpenStreetMap tiles | Nền bản đồ F6.1 | Leaflet tile layer từ trình duyệt, `https://tile.openstreetmap.org` (đổi bằng `VITE_TILE_URL`, `none` để tắt khi không có internet) | ✅ |
 
 ## 14. Configuration
 
-Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Python, Copernicus 🔲)
+Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅
 
 | Repo | Biến | Mục đích |
 |---|---|---|
@@ -368,7 +370,8 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅ (biến Pytho
 | Backend | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `QUEUE_CONNECTION`, `CACHE_STORE`, `SESSION_DRIVER` | Redis cho queue, cache, session |
 | Backend | `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE` | Cookie SPA |
 | Backend | `FILESYSTEM_DISK`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_ENDPOINT`, `AWS_USE_PATH_STYLE_ENDPOINT` | MinIO |
-| Backend | `COPERNICUSMARINE_SERVICE_USERNAME`, `COPERNICUSMARINE_SERVICE_PASSWORD` | F2.2 |
+| Backend | `COPERNICUSMARINE_SERVICE_USERNAME`, `COPERNICUSMARINE_SERVICE_PASSWORD` | Tài khoản Copernicus Marine cho F2.2 tải trực tiếp (`config/khdb.php` `copernicus`); để trống thì API trả 503 và nút tải bị khóa. Có trong `.env.example` Backend, `docker-compose.prod.yml`, `.env.prod.example` ✅ |
+| Backend | `KHDB_COPERNICUS_PYTHON` (mặc định `/opt/copernicus/bin/python`), `KHDB_COPERNICUS_DATASET` (mặc định `cmems_mod_glo_phy_my_0.083deg_P1M-m`) | Tùy chọn cho F2.2 tải trực tiếp ✅ |
 | Backend | `KHDB_PYTHON_BIN` (mặc định `python3`; thời gian chờ cố định 120 s trong `PythonMetricsClient`) | Gọi `python/metrics.py` ✅ |
 | Backend | `CACHE_PREFIX`, `REDIS_PREFIX` | Tiền tố khóa Redis `khdb:v1:` |
 | Backend | `KHDB_DEV_TOKENS` | Bật `POST /auth/token` (chỉ khi `APP_ENV` khác production) |
@@ -479,6 +482,7 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 | G11 | F5.5 danh sách báo cáo đã tạo | ERD không có bảng báo cáo | Thông tin báo cáo ở Redis `report:{id}` + `reports:user:{id}` (không TTL, AOF), tệp ở MinIO `reports/`; mất Redis thì mất danh sách, tệp vẫn còn | ✅ |
 | G12 | F4.5 hiệu ứng nối chuỗi: chênh z giữa hai ô kề (trung vị 0,11-0,15) nhỏ hơn nhiều ε (≈ 0,32) nên cả vùng thành 1 cụm; Silhouette thiên về DBSCAN nền | Không có cột cho ngưỡng Δ và chỉ số mới | Thêm 3 cột `clustering_runs.delta`, `within_cluster_sd`, `largest_cluster_ratio` (nới quy tắc không thêm cột, chọn 2026-12-14); Δ tùy chọn, NULL = như cũ. Đo trên Dev 07/2023, ε 0,32, MinPts 6: không Δ 2 cụm, cụm lớn nhất 85%, độ lệch 1,11, Sil 0,54; Δ 0,4: 29 cụm, cụm lớn nhất 15%, độ lệch 0,25, Sil 0,09, nhiễu 13% → 15%. Lô so sánh công bằng N8 (60 tháng, ε gợi ý riêng 0,30 / 0,42 / 0,59, Δ 0,4): cải tiến 29 cụm, cụm lớn nhất 29%, độ lệch 0,25 so với nền 2,5 cụm, 95%, 1,15; đã công bố | ✅ chờ giảng viên xác nhận |
 | G13 | F1.8, F1.9 trang, email, trình duyệt, ghi chú, cờ "Đưa vào roadmap" của phản hồi; F1.8 tối đa 3 ảnh | `feedbacks` chỉ có `image_path` một giá trị, không có các cột còn lại | `image_path` = thư mục MinIO `feedback/{id}` (ảnh `1..3.{ext}`, liệt kê từ MinIO); phần còn lại ở Redis `feedback:{id}:meta` (không TTL, AOF) | ✅ |
+| G14 | F2.2 theo dõi lần tải Copernicus (trạng thái, lỗi, bản xem trước) | ERD không có bảng cho lần tải | Cache `copernicus:download:{uuid}` + danh sách `copernicus:downloads:{region}` (10 lần gần nhất), TTL 7 ngày; tệp `.nc` giữ ở MinIO cạnh CSV như khi tải lên | ✅ |
 | G9 | F4.6 lô: thuật toán, khoảng tháng, tham số, lần chạy dùng lại, số lỗi | `run_batches` chỉ có `total_runs`, `done_runs`, `status` | Redis `batch:{id}:meta` + bộ đếm `batch:{id}:done`/`failed` (không TTL, AOF); số lỗi cuối cùng đếm lại từ `clustering_runs`; N8: `params.eps_by_method` (ε từng thuật toán; ε của từng lần chạy vẫn nằm ở `clustering_runs.eps`) | ✅ |
 | G8 | F4.8 một bản công bố | Không có ràng buộc CSDL | Chỉ kiểm ở tầng ứng dụng (transaction + khóa dòng `regions`) | ✅ `PublishService` |
 | R1 | l5-swagger với Laravel 13 | ~~Chưa kiểm tra~~ | l5-swagger 12.0.1 chạy với Laravel 13.45 (đóng 2026-12-05) | ✅ |
@@ -536,3 +540,4 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-16 · Backend `3313000`, Frontend `6684275` · N8: `POST /batches` nhận `eps_by_method`, lưu `params.eps_by_method` trong `batch:{id}:meta` (G9); lô so sánh công bằng #6 trên Dev đã công bố (G12) · mục: §10, §25 G9, G12
 - 2026-12-16 · quyết định: số mảnh F5.1 đo trên lưới kề 8 hướng theo quy tắc cạnh chéo F3.2, thay kề 4 hướng (quyết định 2026-12-11) · lý do: bạn chọn; 4 hướng đếm cụm nối qua góc thành nhiều mảnh, nghiệp vụ F5.1 định nghĩa số mảnh trên mạng lưới · ✅
 - 2026-12-16 · Backend `7066416` · `python/metrics.py` `fragments` kề 8 hướng; lệnh `khdb:recompute-metrics` (`app/Console/Commands/RecomputeMetrics.php`); Dev đã tính lại 452 lần chạy (444 đổi), cache công khai 2 vùng làm mới · mục: §3, §9
+- 2026-12-16 · Backend `1da5aaf`, Frontend `435c1fa`, INfra `97e9cc4` · F2.2 tải trực tiếp: image thêm Copernicus Marine Toolbox (venv `/opt/copernicus`), `python/download_copernicus.py`, `DownloadCopernicusJob` (hàng maintenance), `CopernicusDownloader`, API `/regions/{id}/downloads`, cạnh Python → Copernicus ở §4, biến tài khoản trong compose Prod; trạng thái lần tải ở cache (G14) · mục: §1, §2, §3, §4, §5, §10, §11.4, §13, §14, §25

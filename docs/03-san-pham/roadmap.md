@@ -1,12 +1,12 @@
 # Roadmap
 
-> Cập nhật: 2026-12-16 · Phiên bản mới nhất: chưa gắn tag (N8 đã push: Backend `3313000`, Frontend `6684275`; Đ13 phần code: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-16 · Phiên bản mới nhất: chưa gắn tag (F2.2 tải trực tiếp: Backend `1da5aaf`, Frontend `435c1fa`, INfra `97e9cc4`; N8 đã push: Backend `3313000`, Frontend `6684275`; Đ13 phần code: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
 >
 > **N7 (2026-12-14):** F4.5 thêm ngưỡng đồng nhất cụm Δ + gộp cụm kề để hết "cả vùng 1 cụm"; thêm 2 chỉ số đánh giá công bằng hơn ([chi tiết](#xong-n7)).
 >
 > **N8 (2026-12-16):** lô so sánh công bằng: mỗi thuật toán một ε gợi ý riêng (nền 0,30 · có không gian 0,42 · cải tiến 0,59 + Δ 0,4), 60 tháng, đã công bố thay bản cũ ([kết quả](#xong-n8)).
 >
-> **Đ11 (2026-12-14):** gửi phản hồi kèm ảnh (không cần đăng nhập), quản lý phản hồi, vector dòng chảy: F1.8, F1.9, F6.8 ([chi tiết](#xong-d11)); F2.2 phần nhập tệp .nc (tự chuyển sang CSV) cũng xong; còn tải trực tiếp 🔑 cần tài khoản Copernicus.
+> **Đ11 (2026-12-14):** gửi phản hồi kèm ảnh (không cần đăng nhập), quản lý phản hồi, vector dòng chảy: F1.8, F1.9, F6.8 ([chi tiết](#xong-d11)); F2.2 phần nhập tệp .nc (tự chuyển sang CSV) cũng xong; nút tải trực tiếp code xong 16/12, còn tải thật 🔑 (tài khoản Copernicus trong .env bị từ chối).
 >
 > **Đ10 (2026-12-14):** nhật ký hệ thống, đặt lại mật khẩu, xuất báo cáo PDF/Excel/CSV và tải PNG: F1.6, F1.7, F5.5 ([chi tiết](#xong-d10)).
 >
@@ -36,7 +36,7 @@
 |---|---|---|---|
 | M0 Hạ tầng (compose, khung 3 repo, triển khai) | HT | 🟡 | Compose dev, khung 3 repo, `/health`, Swagger [xong](#xong-0); compose Prod, sao lưu/khôi phục [xong](#xong-d13); còn triển khai VPS 🔑, tag `v1.0.0` (Đ13) |
 | M1 Tài khoản và hệ thống (F1) | QT, NC, CK | ✅ | - (F1.1-F1.5 [xong](#xong-1); F1.10 [xong](#xong-d6); F1.6, F1.7 [xong](#xong-d10); F1.8, F1.9 [xong](#xong-d11)) |
-| M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2), F2.2 nhập .nc [xong](#xong-d11); còn F2.2 tải trực tiếp 🔑 (Đ11) |
+| M2 Quản lý dữ liệu (F2) | QT, NC | 🟡 | F2.1, F2.3-F2.6 [xong](#xong-2), F2.2 nhập .nc [xong](#xong-d11); F2.2 tải trực tiếp đã code [xong](#xong-d11), còn kiểm tải thật 🔑 (Đ11) |
 | M3 Mạng lưới ô lưới (F3) | QT, NC | ✅ | - (F3.1-F3.4 [xong](#xong-3); láng giềng h bước dùng ở F4.5 [xong](#xong-d5)) |
 | M4 Phân cụm (F4) | NC, QT | ✅ | - (F4.1, F4.3-F4.5, F4.7 [xong](#xong-d5); F4.6 [xong](#xong-d6); F4.8 [xong](#xong-d8); F4.2, F4.9 [xong](#xong-d9)) |
 | M5 Đánh giá và so sánh (F5) | NC, CK | ✅ | - (Giao diện [xong](#xong-5); F5.1 [xong](#xong-d5); F5.4 phần tính [xong](#xong-d6); F5.2-F5.4 [xong](#xong-d7); F5.5 [xong](#xong-d10)) |
@@ -77,7 +77,7 @@
 
 | Mã | Tính năng | App | Cần | Đợt | Trạng thái |
 |---|---|---|---|---|---|
-| M2 | F2.2 Tải NetCDF trực tiếp từ Copernicus (Could); phần chuyển tệp .nc tải tay → CSV đã xong ([xong](#xong-d11)), còn nút tải theo khung vùng | QT | Tài khoản Copernicus Marine | Đ11 | 🟡 🔑 |
+| M2 | F2.2 Tải NetCDF trực tiếp từ Copernicus (Could); phần chuyển tệp .nc tải tay → CSV và nút tải theo khung vùng đã code ([xong](#xong-d11)); còn tải thật để đối chiếu dữ liệu vì tài khoản trong .env bị Copernicus từ chối (16/12) | QT | Tài khoản Copernicus Marine hợp lệ | Đ11 | 🟡 🔑 |
 | M0 | Triển khai máy chủ thử nghiệm, HTTPS | HT | VPS, tên miền, chứng chỉ SSL | Đ13 | ⬜ 🔑 |
 
 ### 2.4 Subsystem lớn 🏗
@@ -101,7 +101,7 @@ Các đợt theo thứ tự. Mỗi đợt kết thúc bằng nghiệm thu chạy
 | [Đ8](#d8) | 25-27/12 | S14, S01, S02 | F4.8, F6.3-F6.5, F6.7 | Đ5, Đ3 | ✅ xong sớm 12/12 ([xong](#xong-d8)) |
 | [Đ9](#d9) | 28-30/12 | S05, S10, S11, S13, S01 | F4.2, F4.9, F2.5, F3.4, F6.9 | Đ8 | ✅ xong sớm 12/12 ([xong](#xong-d9); F2.5, F3.4 ở Đợt 1) |
 | [Đ10](#d10) | 30/12-02/01 | S09, S16, S15, S04 | F5.5, F1.6, F1.7 | Đ7 | ✅ xong sớm 14/12 ([xong](#xong-d10)) |
-| [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 F1.8, F1.9, F6.8, F2.2 nhập .nc xong sớm 14/12 ([xong](#xong-d11)); còn F2.2 tải trực tiếp 🔑 |
+| [Đ11](#d11) | 02-03/01 | S17, S12, S01 | F1.8, F1.9, F2.2 🔑, F6.8 (Could) | Đ10 | 🟡 F1.8, F1.9, F6.8, F2.2 nhập .nc xong sớm 14/12, F2.2 tải trực tiếp code xong 16/12 ([xong](#xong-d11)); còn kiểm tải thật 🔑 |
 | [Đ12](#d12) | 04-06/01 | - | Bước 12 kiểm thử, Bước 13 bảo mật | Đ10 | ⬜ |
 | [Đ13](#d13) | 07-10/01 | - | Bước 14 hiệu năng + N3-N6, Bước 17 sao lưu, tag `v1.0.0`, triển khai 🔑 | Đ12 | 🟡 compose Prod, N3-N6, sao lưu/khôi phục xong sớm 15/12 ([xong](#xong-d13)); còn Bước 14 đo tải (sau Đ12), tag, triển khai 🔑 |
 
@@ -233,7 +233,7 @@ Kiểm chứng: PHPUnit 147/147 (QueueMonitorTest 2, CreateAdminCommandTest 1); 
 - Sao lưu/khôi phục (Bước 17): `make backup`/`prod-backup` gồm MySQL, Redis (dữ liệu G), MinIO, giữ 7 ngày; `make restore`/`prod-restore`; đã khôi phục bản Dev vào Prod, số dòng, checksum bảng, khóa Redis, tệp MinIO khớp
 
 <a id="xong-d11"></a>
-### Đ11 - phản hồi và vector dòng chảy (2026-12-14, chưa gắn tag; F2.2 tải trực tiếp 🔑 chưa làm)
+### Đ11 - phản hồi và vector dòng chảy (2026-12-14, chưa gắn tag; F2.2 tải trực tiếp chờ tài khoản hợp lệ để kiểm tải thật 🔑)
 
 Kiểm chứng: PHPUnit FeedbackTest 5/5 (toàn bộ 139/139), Playwright Chromium 48 đạt, 1 bỏ qua trên Dev, Vitest 73/73; đã xem bằng mắt ảnh chụp lớp dòng chảy.
 
@@ -241,6 +241,7 @@ Kiểm chứng: PHPUnit FeedbackTest 5/5 (toàn bộ 139/139), Playwright Chromi
 - F1.9 Quản lý phản hồi (S17): lọc loại, trạng thái, khoảng ngày; xem chi tiết và ảnh; đổi trạng thái, ghi chú, đánh dấu Đưa vào roadmap; người gửi có tài khoản nhận thông báo khi Đã xử lý/Không xử lý
 - F6.8 Vector dòng chảy: chạy trên API thật (`uo`, `vo` của `values`); sửa lỗi tắt lớp không gỡ canvas
 - F2.2 Nhập tệp NetCDF (.nc) GLORYS12V1 ở khung nhập trang Vùng: tự chuyển sang CSV (giải mã scale/offset/giá trị trống, tầng mặt, hàng/cột neo theo ô có sẵn), lưu .nc gốc trên MinIO; tệp thật 2020-2024 chuyển trong 0,6 s, khớp tuyệt đối CSV cũ. Kiểm chứng: PHPUnit NetcdfImportTest 5/5 (toàn bộ 144/144), E2E nhập .nc vào vùng thử rồi xóa (Backend `98a1706`, Frontend `f9b7fd5`) - 🟡 tải trực tiếp ở 2.3
+- F2.2 Tải trực tiếp từ Copernicus Marine ở trang Vùng (2026-12-16): chọn khoảng tháng, job hàng maintenance tải GLORYS12V1 tầng mặt theo khung vùng, chuyển sang CSV rồi mở cùng hộp xem trước để xác nhận nhập; báo lỗi theo mã (tài khoản, mạng, khoảng tháng). Kiểm chứng: PHPUnit CopernicusDownloadTest 4/4 (toàn bộ 154/154), E2E trên Dev với tài khoản thật báo đúng lỗi tài khoản (Backend `1da5aaf`, Frontend `435c1fa`, INfra `97e9cc4`) - 🟡 tải thật chờ tài khoản hợp lệ ở 2.3
 
 <a id="xong-d10"></a>
 ### Đ10 - báo cáo và quản trị (2026-12-14, chưa gắn tag)
@@ -343,7 +344,7 @@ Phần giao diện (dữ liệu mẫu) đã xong và đã kiểm chứng bằng 
 
 - M1: đăng nhập, khóa tạm, đổi mật khẩu, bắt đổi mật khẩu, tài khoản, vai trò, nhật ký, phản hồi, chuông thông báo (S04, S15, S16, S17)
 
-- M2: vùng (xem khung trên bản đồ), chọn vùng làm việc ở mọi trang và chọn vùng ở trang công khai, nhập CSV, phiên bản dữ liệu, tải Copernicus (báo thiếu tài khoản), thống kê (S11, S12) - 🟡 phần còn lại ở 2.1, 2.3
+- M2: vùng (xem khung trên bản đồ), chọn vùng làm việc ở mọi trang và chọn vùng ở trang công khai, nhập CSV, phiên bản dữ liệu, tải Copernicus (theo dõi job, xem trước rồi nhập), thống kê (S11, S12) - 🟡 phần còn lại ở 2.1, 2.3
 
 - M3: dựng mạng lưới, xem cạnh trên bản đồ (S13) - 🟡 phần còn lại ở 2.1
 

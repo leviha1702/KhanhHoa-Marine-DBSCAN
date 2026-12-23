@@ -88,7 +88,7 @@ Quy ước mã chức năng: **Fx.y**, trong đó x là nhóm chức năng, y l�
 | F1.1 | Đăng nhập            | Xác thực bằng email và mật khẩu, tạo phiên làm việc theo vai trò       | Nhà nghiên cứu, Quản trị viên |
 | F1.2 | Đăng xuất            | Kết thúc phiên, xóa session                                            | Nhà nghiên cứu, Quản trị viên |
 | F1.3 | Đổi mật khẩu         | Đổi mật khẩu của chính mình, kiểm tra mật khẩu cũ                      | Nhà nghiên cứu, Quản trị viên |
-| F1.4 | Quản lý tài khoản    | Thêm, sửa, khóa, mở khóa tài khoản người dùng                          | Quản trị viên                 |
+| F1.4 | Quản lý tài khoản    | Thêm, sửa, khóa, mở khóa, xóa mềm, khôi phục tài khoản người dùng      | Quản trị viên                 |
 | F1.5 | Phân quyền           | Gán vai trò Nhà nghiên cứu hoặc Quản trị viên cho tài khoản            | Quản trị viên                 |
 | F1.6 | Xem nhật ký hệ thống | Tra cứu lịch sử thao tác: ai nhập dữ liệu, ai chạy thuật toán, lúc nào | Quản trị viên                 |
 | F1.7 | Đặt lại mật khẩu *(mới)* | Quản trị viên cấp mật khẩu tạm cho người quên mật khẩu; bắt buộc đổi ở lần đăng nhập kế tiếp | Quản trị viên |
@@ -240,9 +240,13 @@ Mỗi chức năng được đặc tả theo mẫu use case: tác nhân, tiền 
 
   4.  Khóa hoặc mở khóa: đổi trạng thái; tài khoản bị khóa bị hủy phiên đang mở.
 
-- **Ngoại lệ:** Email trùng thì từ chối. Quản trị viên không được tự khóa chính mình.
+  5.  Xóa (xóa mềm): Quản trị viên xác nhận; hệ thống ghi thời điểm xóa, ẩn tài khoản khỏi danh sách, hủy mọi phiên; tài khoản không đăng nhập được nữa.
 
-- **Ghi chú:** Không xóa cứng tài khoản, chỉ khóa, để giữ lịch sử các lần chạy thuật toán.
+  6.  Khôi phục: ở bộ lọc Đã xóa, Quản trị viên khôi phục tài khoản; vai trò và trạng thái khóa giữ như trước khi xóa.
+
+- **Ngoại lệ:** Email trùng thì từ chối, kể cả email của tài khoản đã xóa (hệ thống gợi ý khôi phục tài khoản đó). Quản trị viên không được tự khóa hoặc tự xóa chính mình. Không khóa hoặc xóa quản trị viên đang hoạt động cuối cùng.
+
+- **Ghi chú:** Không xóa cứng tài khoản, chỉ xóa mềm, để giữ lịch sử: lần chạy, lô, bản công bố, nhật ký, phản hồi vẫn hiện người thực hiện. Khóa là tạm chặn đăng nhập, tài khoản vẫn hiện trong danh sách; xóa mềm là ngừng dùng hẳn, ẩn khỏi danh sách nhưng khôi phục được. (Bổ sung xóa mềm 2026-12-19, mã N10.)
 
 #### F1.5 Phân quyền
 
@@ -1005,7 +1009,7 @@ Kiểu dữ liệu MySQL 8: tọa độ `DECIMAL(9,6)`, tháng `CHAR(7)`, chỉ 
 
 | Bảng | Cột (kiểu) |
 |---|---|
-| `users` | id, name VARCHAR(100), email VARCHAR(191), password VARCHAR(255), role ENUM, is_active BOOLEAN, locked_until TIMESTAMP |
+| `users` | id, name VARCHAR(100), email VARCHAR(191), password VARCHAR(255), role ENUM, is_active BOOLEAN, locked_until TIMESTAMP, deleted_at TIMESTAMP NULL *(xóa mềm F1.4, N10)* |
 | `regions` | id, name VARCHAR(100), lat_min, lat_max, lon_min, lon_max DECIMAL(9,6) |
 | `dataset_versions` | id, region_id *(FK)*, code VARCHAR(20), period_from CHAR(7), period_to CHAR(7), file_path VARCHAR(255), is_active BOOLEAN |
 | `cells` | id, region_id *(FK)*, row SMALLINT, col SMALLINT, latitude DECIMAL(9,6), longitude DECIMAL(9,6) |

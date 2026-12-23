@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích roadmap - KhanhHoa Marine DBSCAN (20/12/2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital@0;1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f4f4f2; --panel:#ffffff; --ink:#22252b; --muted:#5c6672; --faint:#8a94a2; --line:rgba(34,37,43,0.12); --accent:#0E7490; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:48px 20px 32px; }
+  .eyebrow { font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.14em; color:var(--muted); text-transform:uppercase; }
+  h1 { font-family:'Newsreader',serif; font-weight:400; font-size:32px; line-height:1.2; margin:8px 0 8px; }
+  .sub { color:var(--muted); font-size:15px; line-height:1.5; margin:0 0 32px; max-width:860px; }
+  h2 { font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:11px; letter-spacing:0.14em; color:var(--muted); text-transform:uppercase; margin:40px 0 12px; padding-top:16px; border-top:1px solid var(--line); }
+  .fig { overflow-x:auto; }
+  svg { display:block; width:100%; height:auto; min-width:880px; }
+  .split { display:grid; grid-template-columns:600px 1fr; gap:24px; align-items:start; }
+  .split svg { min-width:0; }
+  .cards { display:grid; grid-template-columns:1.3fr 1fr; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .card.wide { grid-column:1 / -1; }
+  .card .k { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.12em; color:var(--muted); text-transform:uppercase; }
+  .card .v { font-family:'Newsreader',serif; font-size:28px; margin:4px 0; }
+  .card .v.acc { color:var(--accent); }
+  .card p { margin:0; font-size:13px; line-height:1.5; color:var(--muted); }
+  footer { margin-top:40px; padding-top:12px; border-top:1px solid var(--line); font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--faint); letter-spacing:0.06em; }
+  @media (max-width:960px) { .split { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Roadmap · KhanhHoa Marine DBSCAN · 20/12/2026</div>
+  <h1>12/14 đợt đã xong trước hạn, việc còn lại là kiểm thử và bàn giao</h1>
+  <p class="sub">Đ0-Đ11 xong sớm trung bình 10 ngày so với kế hoạch. Đ12 kiểm thử 7 tầng vòng 1 không đạt (24 lỗi). Đ13 xong phần code Prod, còn đo tải, gắn tag v1.0.0 và triển khai VPS đang chờ tài khoản.</p>
+
+  <h2>1 · Kế hoạch và thực tế theo đợt</h2>
+  <div class="fig"><svg viewBox="0 0 1240 564" role="img" aria-labelledby="rm-gantt-title rm-gantt-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="rm-gantt-title">Kế hoạch và thực tế 14 đợt Đ0-Đ13</title>
+<desc id="rm-gantt-desc">Đ0 đến Đ11 xong sớm hơn kế hoạch từ 2 đến 19 ngày; Đ12 kiểm thử bắt đầu sớm nhưng vòng 1 không đạt; Đ13 mới xong phần code, còn đo tải, gắn tag và triển khai chờ VPS.</desc>
+<rect width="100%" height="100%" fill="#f4f4f2"/>
+<line x1="216" y1="92" x2="216" y2="492" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="220" y="84" fill="#8a94a2" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">04/12</text>
+<line x1="384" y1="92" x2="384" y2="492" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="388" y="84" fill="#8a94a2" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">11/12</text>
+<line x1="552" y1="92" x2="552" y2="492" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="556" y="84" fill="#8a94a2" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">18/12</text>
+<line x1="720" y1="92" x2="720" y2="492" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="724" y="84" fill="#8a94a2" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">25/12</text>
+<line x1="888" y1="92" x2="888" y2="492" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="892" y="84" fill="#8a94a2" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">01/01</text>
+<line x1="1056" y1="92" x2="1056" y2="492" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="1060" y="84" fill="#8a94a2" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">08/01</text>
+<line x1="216" y1="92" x2="1128" y2="92" stroke="rgba(34,37,43,0.28)" stroke-width="0.8"/>
+<text x="24" y="84" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="start" letter-spacing="0.14em">ĐỢT</text>
+<text x="1160" y="84" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="start" letter-spacing="0.14em">SỚM HƠN KH</text>
+<line x1="612" y1="56" x2="612" y2="500" stroke="#22252b" stroke-width="1.2"/>
+<text x="612" y="48" fill="#22252b" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.1em">HÔM NAY 20/12</text>
+<line x1="1128" y1="56" x2="1128" y2="500" stroke="#5c6672" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="1128" y="48" fill="#5c6672" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.1em">HẠN 10/01</text>
+<text x="870" y="64" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="middle">← còn 21 ngày →</text>
+<rect x="16" y="100" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="118" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ0</text>
+<text x="60" y="118" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Hạ tầng, khung</text>
+<rect x="216" y="108" width="96" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="264" cy="114" r="4" fill="#22252b"/>
+<text x="1160" y="118" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">2 ngày</text>
+<text x="24" y="146" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ1</text>
+<text x="60" y="146" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Tài khoản, phân quyền</text>
+<rect x="288" y="136" width="72" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="312" cy="142" r="4" fill="#22252b"/>
+<text x="1160" y="146" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">2 ngày</text>
+<rect x="16" y="156" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="174" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ2</text>
+<text x="60" y="174" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Vùng, nhập dữ liệu</text>
+<line x1="312" y1="170" x2="336" y2="170" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="336" y="164" width="72" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="312" cy="170" r="4" fill="#22252b"/>
+<text x="1160" y="174" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">4 ngày</text>
+<text x="24" y="202" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ3</text>
+<text x="60" y="202" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Bản đồ công khai</text>
+<line x1="312" y1="198" x2="384" y2="198" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="384" y="192" width="72" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="312" cy="198" r="4" fill="#22252b"/>
+<text x="1160" y="202" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">6 ngày</text>
+<rect x="16" y="212" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="230" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ4</text>
+<text x="60" y="230" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Mạng lưới ô lưới</text>
+<line x1="312" y1="226" x2="456" y2="226" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="456" y="220" width="48" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="312" cy="226" r="4" fill="#22252b"/>
+<text x="1160" y="230" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">8 ngày</text>
+<text x="24" y="258" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ5</text>
+<text x="60" y="258" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Ba thuật toán DBSCAN</text>
+<line x1="408" y1="254" x2="480" y2="254" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="480" y="248" width="96" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="408" cy="254" r="4" fill="#22252b"/>
+<text x="1160" y="258" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">7 ngày</text>
+<rect x="16" y="268" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="286" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ6</text>
+<text x="60" y="286" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Chạy hàng loạt</text>
+<line x1="408" y1="282" x2="624" y2="282" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="624" y="276" width="72" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="408" cy="282" r="4" fill="#22252b"/>
+<text x="1160" y="286" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">12 ngày</text>
+<text x="24" y="314" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ7</text>
+<text x="60" y="314" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">So sánh, độ ổn định</text>
+<line x1="432" y1="310" x2="672" y2="310" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="672" y="304" width="48" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="432" cy="310" r="4" fill="#22252b"/>
+<text x="1160" y="314" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">12 ngày</text>
+<rect x="16" y="324" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="342" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ8</text>
+<text x="60" y="342" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Công bố, bản đồ cụm</text>
+<line x1="432" y1="338" x2="720" y2="338" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="720" y="332" width="72" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="432" cy="338" r="4" fill="#22252b"/>
+<text x="1160" y="342" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">15 ngày</text>
+<text x="24" y="370" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ9</text>
+<text x="60" y="370" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Công cụ nghiên cứu</text>
+<line x1="432" y1="366" x2="792" y2="366" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="792" y="360" width="72" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="432" cy="366" r="4" fill="#22252b"/>
+<text x="1160" y="370" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">18 ngày</text>
+<rect x="16" y="380" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="398" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ10</text>
+<text x="60" y="398" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Báo cáo, quản trị</text>
+<line x1="480" y1="394" x2="840" y2="394" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="840" y="388" width="96" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="480" cy="394" r="4" fill="#22252b"/>
+<text x="1160" y="398" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">19 ngày</text>
+<text x="24" y="426" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ11</text>
+<text x="60" y="426" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Phần Could</text>
+<line x1="576" y1="422" x2="912" y2="422" stroke="#8a94a2" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="912" y="416" width="48" height="12" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<circle cx="576" cy="422" r="4" fill="#22252b"/>
+<text x="1160" y="426" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">16 ngày</text>
+<rect x="16" y="436" width="1208" height="28" fill="rgba(34,37,43,0.025)"/>
+<text x="24" y="454" fill="#0E7490" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ12</text>
+<text x="60" y="454" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Kiểm thử, bảo mật</text>
+<rect x="960" y="444" width="72" height="12" rx="3" fill="rgba(14,116,144,0.10)" stroke="#0E7490" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="552" y="444" width="60" height="12" rx="3" fill="#0E7490"/>
+<text x="624" y="454" fill="#0E7490" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">vòng 1/3 (18/12) không đạt · đang sửa 24 lỗi</text>
+<text x="1160" y="454" fill="#0E7490" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">đang làm</text>
+<text x="24" y="482" fill="#0E7490" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">Đ13</text>
+<text x="60" y="482" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Hiệu năng, bàn giao</text>
+<rect x="1032" y="472" width="96" height="12" rx="3" fill="rgba(34,37,43,0.02)" stroke="rgba(34,37,43,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
+<circle cx="504" cy="478" r="4" fill="#f4f4f2" stroke="#22252b" stroke-width="1.2"/>
+<path d="M 504 474 A 4 4 0 0 0 504 482 Z" fill="#22252b"/>
+<text x="624" y="482" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">còn: đo tải · tag v1.0.0 · VPS 🔑</text>
+<text x="1160" y="482" fill="#5c6672" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">1 phần</text>
+<line x1="24" y1="520" x2="1216" y2="520" stroke="rgba(34,37,43,0.10)" stroke-width="0.8"/>
+<text x="24" y="540" fill="#5c6672" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="100" y="532" width="28" height="10" rx="3" fill="rgba(34,37,43,0.05)" stroke="#5c6672" stroke-width="0.8"/>
+<text x="136" y="540" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">kế hoạch (đã xong)</text>
+<circle cx="276" cy="537" r="4" fill="#22252b"/>
+<text x="288" y="540" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">ngày xong thực tế</text>
+<circle cx="432" cy="537" r="4" fill="#f4f4f2" stroke="#22252b" stroke-width="1.2"/><path d="M 432 533 A 4 4 0 0 0 432 541 Z" fill="#22252b"/>
+<text x="444" y="540" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">xong một phần (15/12)</text>
+<rect x="608" y="532" width="28" height="10" rx="3" fill="#0E7490"/>
+<text x="644" y="540" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">đã chạy (Đ12)</text>
+<rect x="744" y="532" width="28" height="10" rx="3" fill="rgba(14,116,144,0.10)" stroke="#0E7490" stroke-dasharray="4,3"/>
+<text x="780" y="540" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">kế hoạch còn lại</text>
+<line x1="892" y1="537" x2="920" y2="537" stroke="#8a94a2" stroke-dasharray="2,3"/>
+<text x="928" y="540" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">khoảng xong sớm</text>
+</svg></div>
+
+  <h2>2 · Đường về đích v1.0.0</h2>
+  <div class="fig"><svg viewBox="0 0 1240 156" role="img" aria-labelledby="rm-path-title rm-path-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="rm-path-title">Đường về đích v1.0.0</title>
+<desc id="rm-path-desc">Sáu bước còn lại theo thứ tự: sửa lỗi vòng 1, commit và kiểm thử vòng 2, vòng 3, đo tải, gắn tag v1.0.0, triển khai VPS đang chờ tài khoản.</desc>
+<defs><marker id="rm-arw" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5c6672"/></marker><marker id="rm-arw-acc" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0E7490"/></marker></defs>
+<rect width="100%" height="100%" fill="#f4f4f2"/>
+<line x1="224" y1="72" x2="248" y2="72" stroke="#0E7490" stroke-width="1.2" marker-end="url(#rm-arw-acc)"/>
+<line x1="416" y1="72" x2="440" y2="72" stroke="#5c6672" stroke-width="1.2" marker-end="url(#rm-arw)"/>
+<line x1="608" y1="72" x2="632" y2="72" stroke="#5c6672" stroke-width="1.2" marker-end="url(#rm-arw)"/>
+<line x1="800" y1="72" x2="824" y2="72" stroke="#5c6672" stroke-width="1.2" marker-end="url(#rm-arw)"/>
+<line x1="992" y1="72" x2="1016" y2="72" stroke="#5c6672" stroke-width="1.2" marker-end="url(#rm-arw)" stroke-dasharray="5,4"/>
+<rect x="60" y="40" width="160" height="64" rx="6" fill="#f4f4f2"/>
+<rect x="60" y="40" width="160" height="64" rx="6" fill="rgba(14,116,144,0.10)" stroke="#0E7490" stroke-width="1"/>
+<rect x="68" y="48" width="56" height="12" rx="2" fill="none" stroke="#0E7490" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="96.0" y="57" fill="#0E7490" font-size="7" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.08em">ĐANG LÀM</text>
+<text x="140" y="80" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="middle" font-weight="600">Sửa lỗi vòng 1</text>
+<text x="140" y="96" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="middle">24 BUG-R1 · local</text>
+<rect x="252" y="40" width="160" height="64" rx="6" fill="#f4f4f2"/>
+<rect x="252" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#22252b" stroke-width="1"/>
+<rect x="260" y="48" width="28" height="12" rx="2" fill="none" stroke="#5c6672" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="274.0" y="57" fill="#5c6672" font-size="7" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.08em">Đ12</text>
+<text x="332" y="80" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="middle" font-weight="600">Commit + vòng 2</text>
+<text x="332" y="96" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="middle">kiểm thử 7 tầng</text>
+<rect x="444" y="40" width="160" height="64" rx="6" fill="#f4f4f2"/>
+<rect x="444" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#22252b" stroke-width="1"/>
+<rect x="452" y="48" width="28" height="12" rx="2" fill="none" stroke="#5c6672" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="466.0" y="57" fill="#5c6672" font-size="7" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.08em">Đ12</text>
+<text x="524" y="80" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="middle" font-weight="600">Vòng 3</text>
+<text x="524" y="96" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="middle">KH 04-06/01</text>
+<rect x="636" y="40" width="160" height="64" rx="6" fill="#f4f4f2"/>
+<rect x="636" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#22252b" stroke-width="1"/>
+<rect x="644" y="48" width="28" height="12" rx="2" fill="none" stroke="#5c6672" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="658.0" y="57" fill="#5c6672" font-size="7" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.08em">Đ13</text>
+<text x="716" y="80" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="middle" font-weight="600">Đo tải Bước 14</text>
+<text x="716" y="96" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="middle">lô 180 lần + song song</text>
+<rect x="828" y="40" width="160" height="64" rx="6" fill="#f4f4f2"/>
+<rect x="828" y="40" width="160" height="64" rx="6" fill="#ffffff" stroke="#22252b" stroke-width="1"/>
+<rect x="836" y="48" width="28" height="12" rx="2" fill="none" stroke="#5c6672" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="850.0" y="57" fill="#5c6672" font-size="7" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.08em">Đ13</text>
+<text x="908" y="80" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="middle" font-weight="600">Tag v1.0.0</text>
+<text x="908" y="96" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="middle">Backend, Frontend</text>
+<rect x="1020" y="40" width="160" height="64" rx="6" fill="#f4f4f2"/>
+<rect x="1020" y="40" width="160" height="64" rx="6" fill="rgba(34,37,43,0.03)" stroke="rgba(34,37,43,0.28)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="1028" y="48" width="38" height="12" rx="2" fill="none" stroke="#5c6672" stroke-opacity="0.5" stroke-width="0.8"/>
+<text x="1047.0" y="57" fill="#5c6672" font-size="7" font-family="'IBM Plex Mono',monospace" text-anchor="middle" letter-spacing="0.08em">🔑 CHỜ</text>
+<text x="1100" y="80" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="middle" font-weight="600">Triển khai VPS</text>
+<text x="1100" y="96" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="middle">VPS, tên miền, SSL</text>
+<text x="60" y="136" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="start" letter-spacing="0.1em">SONG SONG, KHÔNG CHẶN TAG:</text>
+<text x="236" y="136" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">N7 ngưỡng Δ chờ giảng viên xác nhận · N1 ranh giới tháng mùa gió chờ xác nhận · KT-TH-09 (Redis AOF) chưa làm</text>
+</svg></div>
+
+  <h2>3 · Lỗi vòng 1 và điểm cần lưu ý</h2>
+  <div class="split">
+    <div class="fig"><svg viewBox="0 0 600 288" role="img" aria-labelledby="rm-bugs-title rm-bugs-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="rm-bugs-title">24 lỗi kiểm thử vòng 1 theo module</title>
+<desc id="rm-bugs-desc">Hạ tầng M0 nhiều lỗi nhất với 8; 8 lỗi Must tập trung ở M4 phân cụm, M0 và M1; M5 đánh giá không có lỗi.</desc>
+<rect width="100%" height="100%" fill="#f4f4f2"/>
+<line x1="140" y1="24" x2="140" y2="224" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="140" y="20" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="middle">0</text>
+<line x1="300" y1="24" x2="300" y2="224" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="300" y="20" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="middle">4</text>
+<line x1="460" y1="24" x2="460" y2="224" stroke="rgba(34,37,43,0.12)" stroke-width="0.8"/>
+<text x="460" y="20" fill="#8a94a2" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="middle">8</text>
+<text x="16" y="52" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">M0</text>
+<text x="44" y="52" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Hạ tầng</text>
+<rect x="140" y="38" width="78" height="20" rx="2" fill="#0E7490"/>
+<text x="179.0" y="52" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">2</text>
+<rect x="220" y="38" width="118" height="20" rx="2" fill="rgba(92,102,114,0.55)"/>
+<text x="279.0" y="52" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">3</text>
+<rect x="340" y="38" width="118" height="20" rx="2" fill="rgba(138,148,162,0.28)"/>
+<text x="399.0" y="52" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">3</text>
+<text x="468" y="52" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">8</text>
+<text x="16" y="84" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">M1</text>
+<text x="44" y="84" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Tài khoản</text>
+<rect x="140" y="70" width="78" height="20" rx="2" fill="#0E7490"/>
+<text x="179.0" y="84" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">2</text>
+<rect x="220" y="70" width="38" height="20" rx="2" fill="rgba(92,102,114,0.55)"/>
+<text x="239.0" y="84" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">1</text>
+<rect x="260" y="70" width="38" height="20" rx="2" fill="rgba(138,148,162,0.28)"/>
+<text x="279.0" y="84" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">1</text>
+<text x="308" y="84" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">4</text>
+<text x="16" y="116" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">M4</text>
+<text x="44" y="116" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Phân cụm</text>
+<rect x="140" y="102" width="118" height="20" rx="2" fill="#0E7490"/>
+<text x="199.0" y="116" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">3</text>
+<rect x="260" y="102" width="38" height="20" rx="2" fill="rgba(138,148,162,0.28)"/>
+<text x="279.0" y="116" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">1</text>
+<text x="308" y="116" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">4</text>
+<text x="16" y="148" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">M2</text>
+<text x="44" y="148" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Dữ liệu</text>
+<rect x="140" y="134" width="158" height="20" rx="2" fill="rgba(138,148,162,0.28)"/>
+<text x="219.0" y="148" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">4</text>
+<text x="308" y="148" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">4</text>
+<text x="16" y="180" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">M6</text>
+<text x="44" y="180" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Trực quan</text>
+<rect x="140" y="166" width="38" height="20" rx="2" fill="#0E7490"/>
+<text x="159.0" y="180" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">1</text>
+<rect x="180" y="166" width="78" height="20" rx="2" fill="rgba(92,102,114,0.55)"/>
+<text x="219.0" y="180" fill="#ffffff" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">2</text>
+<text x="268" y="180" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">3</text>
+<text x="16" y="212" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">M3</text>
+<text x="44" y="212" fill="#22252b" font-size="12" font-family="'Inter',sans-serif" text-anchor="start" font-weight="500">Mạng lưới</text>
+<rect x="140" y="198" width="38" height="20" rx="2" fill="rgba(138,148,162,0.28)"/>
+<text x="159.0" y="212" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="middle" font-weight="600">1</text>
+<text x="188" y="212" fill="#22252b" font-size="10" font-family="'IBM Plex Mono',monospace" text-anchor="start" font-weight="500">1</text>
+<line x1="16" y1="244" x2="584" y2="244" stroke="rgba(34,37,43,0.10)" stroke-width="0.8"/>
+<text x="16" y="260" fill="#5c6672" font-size="8" font-family="'IBM Plex Mono',monospace" text-anchor="start" letter-spacing="0.14em">LEGEND</text>
+<rect x="92" y="252" width="20" height="10" rx="2" fill="#0E7490"/>
+<text x="120" y="260" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">Must 8</text>
+<rect x="204" y="252" width="20" height="10" rx="2" fill="rgba(92,102,114,0.55)"/>
+<text x="232" y="260" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">Should 6</text>
+<rect x="316" y="252" width="20" height="10" rx="2" fill="rgba(138,148,162,0.28)"/>
+<text x="344" y="260" fill="#5c6672" font-size="9" font-family="'IBM Plex Mono',monospace" text-anchor="start">Could 10</text>
+</svg></div>
+    <div class="cards">
+      <div class="card">
+        <div class="k">Đệm thời gian</div>
+        <div class="v">21 ngày</div>
+        <p>Từ hôm nay tới hạn 10/01. Đ12 + Đ13 theo kế hoạch cần 7 ngày (04-10/01), nên còn khoảng 14 ngày dự phòng (01/01 nghỉ).</p>
+      </div>
+      <div class="card">
+        <div class="k">Chưa commit</div>
+        <div class="v acc">32 bản sửa</div>
+        <p>24 BUG-R1 và 8 lỗi KT-xx cũ đã sửa ở local nhưng chưa commit, chưa qua vòng 2.</p>
+      </div>
+      <div class="card">
+        <div class="k">Module</div>
+        <div class="v">1/7 ✅</div>
+        <p>Chỉ M5 Đánh giá và so sánh không còn việc. M0-M4, M6 đã đủ chức năng, chỉ còn lỗi kiểm thử.</p>
+      </div>
+      <div class="card">
+        <div class="k">Tính năng mới</div>
+        <div class="v">9/10</div>
+        <p>N1-N6, N8-N10 xong. N7 (ngưỡng Δ) chạy được, chờ giảng viên xác nhận. Mã kế tiếp: N11.</p>
+      </div>
+      <div class="card wide">
+        <div class="k">Phụ thuộc bên ngoài</div>
+        <p>Triển khai máy chủ thử nghiệm và HTTPS cần VPS, tên miền, chứng chỉ SSL 🔑. Prod chỉ cập nhật một lần sau khi kiểm thử 7 tầng đạt.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Nguồn: docs/03-san-pham/roadmap.md (cập nhật 2026-12-19) · Kiểm thử vòng 1: docs/02-ky-thuat/2026-12-18-kiem-thu-7-tang-vong-1.md · Vẽ ngày 2026-12-20</footer>
+</main>
+</body>
+</html>

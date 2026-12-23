@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBSCAN từng bước</title>
+<meta name="claude:search" content="Trang minh họa tương tác thuật toán phân cụm DBSCAN trên một lưới ô biển nhỏ có nhiệt độ và độ mặn. Người xem chỉnh ε, MinPts, chọn biến thể nền, có không gian hoặc trên mạng lưới với ngưỡng Δ, rồi chạy từng bước để thấy ô lõi, ô biên, nhiễu và cụm loang dần. Có bản đồ ô lưới, không gian T-S, đồ thị k-distance, đoạn mã được tô sáng theo bước và các thí nghiệm dựng sẵn.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#13131F);--ink:light-dark(#111111,#ECEDF3);--muted:light-dark(#5D6885,#A3AAC2);
+--soft:light-dark(#F1F4FC,#1B1B2B);--sunk:light-dark(#E9EBF0,#27273F);--line:light-dark(#CED4DA,#3A3A55);
+--pri:light-dark(#0E7490,#2BB7D3);--pri-s:light-dark(#E6F6F9,#0F3440);--on-pri:light-dark(#ffffff,#0B0B16);--head:#155E75;
+--mark:#FFC800;--sea:light-dark(#DCE2EB,#2A2A42);--land:light-dark(#E9E1CC,#3A3528);--code:light-dark(#F6F7FA,#0B0B16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",Lato,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#fff}
+header.band{padding-block:clamp(18px,2.4vw,30px)}
+h1{font-size:clamp(32px,4.2vw,46px);line-height:1.05;font-weight:600;margin:0 0 8px}
+header p{margin:0;max-width:70ch;color:#D7EEF3}
+h2{font-size:20px;line-height:1.3;font-weight:700;margin:0 0 10px}
+h3{font-size:16px;font-weight:700;margin:0 0 4px}
+p{margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;background:var(--soft);padding:14px 16px;border-radius:4px}
+.ctl>*{max-width:100%}
+.ctl label,.lab{font-size:14px;font-weight:500;color:var(--muted);display:block}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;min-height:44px;display:flex;align-items:center;padding:0 14px;color:var(--ink);background:var(--bg);cursor:pointer;font-weight:500;border-right:1px solid var(--line)}
+.seg label:last-of-type{border-right:0}
+.seg input:checked+label{background:var(--pri);color:var(--on-pri)}
+.seg input:focus-visible+label{outline:2px solid #0891B2;outline-offset:-3px}
+.sl{display:grid;gap:2px;width:190px}
+.sl div{display:flex;justify-content:space-between;align-items:baseline}
+.sl output{font:500 16px "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+input[type=range]{width:100%;height:44px;accent-color:var(--pri);margin:0}
+input[type=range]:disabled{opacity:.35}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink)!important}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:600 14px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
+select{font-size:16px;font-weight:500;background:var(--bg)}
+button.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+button:focus-visible,select:focus-visible{outline:2px solid #0891B2;outline-offset:2px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:18px}
+figure{margin:0}
+figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;margin-bottom:6px}
+figcaption span{font-weight:400;font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;touch-action:manipulation}
+svg text{font-family:"Be Vietnam Pro",sans-serif}
+.info{margin-top:12px;padding:10px 14px;border-left:4px solid var(--mark);background:var(--soft);font-size:15px;min-height:46px}
+.now{font-size:19px;line-height:1.45;font-weight:500;margin:0 0 12px;min-height:3em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--soft);padding:10px 12px;border-radius:4px}
+.stats b{display:block;font-size:30px;line-height:1.1;font-weight:600}
+.stats span{font-size:13px;color:var(--muted)}
+ol.log{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+ol.log li{margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+pre{font-variant-ligatures:none;overflow-x:auto;background:var(--code);border-radius:4px;padding:10px 0;margin:0;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace}
+pre span{display:block;padding:0 14px;white-space:pre}
+pre span i{font-style:normal;color:var(--muted);display:inline-block;width:2.6em;user-select:none}
+pre span.on{background:var(--pri-s);box-shadow:inset 3px 0 0 var(--pri)}
+.note{font-size:14px;color:var(--muted)}
+.alt{background:var(--soft)}
+.pre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.pre article{background:var(--bg);padding:14px;border-radius:4px;display:flex;flex-direction:column;gap:6px}
+.pre article p{font-size:15px;color:var(--muted);margin:0;flex:1}
+.pre article button{align-self:flex-start}
+.kw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+code{font-variant-ligatures:none;font:13px "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+a{color:var(--pri)}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.stats b{font-size:24px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>DBSCAN từng bước</h1>
+  <p>Một vùng biển nhỏ 16 × 11 ô, mỗi ô có nhiệt độ T và độ mặn S. Chỉnh ε, MinPts, chọn biến thể rồi bấm <b>Bước tiếp</b> để xem cụm loang ra từ các ô lõi.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <form class="ctl" id="ctl" onsubmit="return false">
+    <div>
+      <span class="lab" id="m-lab">Biến thể</span>
+      <div class="seg" role="radiogroup" aria-labelledby="m-lab">
+        <input type="radio" name="m" id="m-base" value="base" checked><label for="m-base">Nền F4.3</label>
+        <input type="radio" name="m" id="m-spatial" value="spatial"><label for="m-spatial">Có không gian F4.4</label>
+        <input type="radio" name="m" id="m-network" value="network"><label for="m-network">Mạng lưới F4.5</label>
+      </div>
+    </div>
+    <div class="sl"><div><label for="eps">Bán kính ε</label><output id="eps-v" for="eps"></output></div><input type="range" id="eps" min="0.05" max="1.5" step="0.01" value="0.35"></div>
+    <div class="sl"><div><label for="mp">MinPts</label><output id="mp-v" for="mp"></output></div><input type="range" id="mp" min="2" max="9" step="1" value="4"></div>
+    <div class="sl"><div><label class="chk" for="ud"><input type="checkbox" id="ud"> Ngưỡng Δ</label><output id="dl-v" for="dl"></output></div><input type="range" id="dl" min="0.2" max="2" step="0.05" value="0.8"></div>
+    <div class="btns">
+      <button type="button" class="pri" id="step">Bước tiếp →</button>
+      <button type="button" id="play">Tự chạy</button>
+      <select id="speed" aria-label="Tốc độ"><option value="700">Chậm</option><option value="260" selected>Vừa</option><option value="60">Nhanh</option></select>
+      <button type="button" id="finish">Chạy hết</button>
+      <button type="button" id="reset">Làm lại</button>
+    </div>
+  </form>
+
+  <div class="stage">
+    <figure>
+      <figcaption>Bản đồ ô lưới <span>bờ biển phía tây · bấm một ô để xem hàng xóm</span></figcaption>
+      <svg id="map" role="img" aria-labelledby="map-t"><title id="map-t">Bản đồ ô lưới tô theo cụm</title></svg>
+    </figure>
+    <figure>
+      <figcaption>Không gian T-S <span>z-score, mỗi chấm là một ô</span></figcaption>
+      <svg id="ts" role="img" aria-labelledby="ts-t"><title id="ts-t">Các ô trong không gian nhiệt độ, độ mặn</title></svg>
+    </figure>
+  </div>
+  <div class="info" id="info" aria-live="polite"></div>
+  <p class="note" style="margin-top:8px">Dữ liệu minh họa tự sinh (hai cửa sông nước ngọt, một vùng nước trồi lạnh, nước ấm ngoài khơi), không phải số đo Copernicus.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap grid2">
+  <div>
+    <h2>Đang xảy ra</h2>
+    <p class="now" id="now" aria-live="polite"></p>
+    <div class="stats">
+      <div><b id="s-c">0</b><span>cụm</span></div>
+      <div><b id="s-core">0</b><span>ô lõi đã gán</span></div>
+      <div><b id="s-bd">0</b><span>ô biên</span></div>
+      <div><b id="s-un">0</b><span id="s-un-l">chưa gán</span></div>
+    </div>
+    <h3>Các bước trước</h3>
+    <ol class="log" id="log" reversed></ol>
+  </div>
+  <div>
+    <h2>Dòng code đang chạy</h2>
+    <p class="note" id="code-note">Hàm <code>cluster()</code> trong <code>app/Services/Dbscan/DbscanService.php</code>, đúng số dòng trong repo Backend.</p>
+    <pre id="code" aria-label="Mã nguồn hàm cluster"></pre>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2>Chọn ε bằng đồ thị k-distance</h2>
+    <p class="note">Mỗi ô lấy khoảng cách tới hàng xóm gần thứ k = MinPts − 1, xếp giảm dần. Ô nằm dưới đường ε là ô lõi. Chọn ε ở chỗ đồ thị gãy khúc. Bấm vào đồ thị để đặt ε.</p>
+    <svg id="kd" role="img" aria-labelledby="kd-t"><title id="kd-t">Đồ thị k-distance với đường ε</title></svg>
+  </div>
+  <div>
+    <h2>Thí nghiệm dựng sẵn</h2>
+    <div class="pre" id="pre"></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Ba loại ô và ba cách định nghĩa hàng xóm</h2>
+  <div class="kw" style="margin-bottom:24px">
+    <div><h3><span class="sw" style="background:#0E7490"></span>Lõi</h3><p>Có ít nhất MinPts hàng xóm trong bán kính ε, tính cả chính nó. Chỉ ô lõi mới làm cụm loang tiếp.</p></div>
+    <div><h3><span class="sw" style="background:#0E749059;outline:2px solid #0E7490;outline-offset:-2px"></span>Biên</h3><p>Không đủ hàng xóm để làm lõi nhưng nằm cạnh một ô lõi, nên được kéo vào cụm. Cụm dừng lại ở ô biên.</p></div>
+    <div><h3><span class="sw" style="background:var(--sea)"></span>Nhiễu (nhãn −1)</h3><p>Không phải lõi, cũng không cạnh ô lõi nào. Trên bản đồ có dấu ×.</p></div>
+  </div>
+  <table class="stack">
+    <thead><tr><th>Biến thể</th><th>Ô q là hàng xóm của p khi</th><th>Hệ quả</th><th>Code</th></tr></thead>
+    <tbody>
+      <tr><td>F4.3 Nền</td><td>‖(zT, zS) của p − của q‖ ≤ ε, xét mọi ô</td><td>Hai vùng xa nhau nhưng giống T-S vẫn chung cụm</td><td><code>EuclideanNeighbors</code></td></tr>
+      <tr><td>F4.4 Có không gian</td><td>Như trên, thêm vĩ độ, kinh độ có trọng số w<sub>x</sub> (ở đây 0,5)</td><td>Cụm gọn hơn trên bản đồ, nhưng vẫn có thể nhảy qua đất liền</td><td><code>EuclideanNeighbors</code></td></tr>
+      <tr><td>F4.5 Mạng lưới</td><td>q nối với p qua tối đa h cạnh mạng lưới (ở đây h = 1, 8 hướng) và D(p, q) ≤ ε</td><td>Cụm luôn liền mạch trên biển; dễ nối chuỗi nên cần Δ</td><td><code>NetworkNeighbors</code></td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:12px">Khác với bản thật: trang này để w<sub>x</sub> = 0 ở F4.5, ε cố định (không thích nghi) và bỏ bước gộp cụm kề <code>mergeAdjacent()</code> chạy sau khi có Δ.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">Tham khảo: Ester, Kriegel, Sander, Xu (1996), A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise, KDD-96. Ngưỡng Δ theo ý tưởng ST-DBSCAN (Birant, Kut, 2007).</div></footer>
+</main>
+
+<script type="text/plain" id="src">    public function cluster(NeighborStrategy $strategy, int $minPts): array
+    {
+        if ($minPts < 1) {
+            throw new InvalidArgumentException('MinPts phải ≥ 1.');
+        }
+        $n = $strategy->count();
+        $neighbors = [];
+        $core = [];
+        for ($i = 0; $i < $n; $i++) {
+            $neighbors[$i] = $strategy->neighbors($i);
+            $core[$i] = count($neighbors[$i]) >= $minPts;
+        }
+
+        $labels = array_fill(0, $n, -1);
+        $label = 0;
+        for ($i = 0; $i < $n; $i++) {
+            if ($labels[$i] !== -1 || ! $core[$i]) {
+                continue;
+            }
+            $p = $i;
+            $stack = [];
+            while (true) {
+                if ($labels[$p] === -1) {
+                    $labels[$p] = $label;
+                    if ($core[$p]) {
+                        foreach ($neighbors[$p] as $q) {
+                            if ($labels[$q] === -1) {
+                                $stack[] = $q;
+                            }
+                        }
+                    }
+                }
+                if (! $stack) {
+                    break;
+                }
+                $p = array_pop($stack);
+            }
+            $label++;
+        }
+
+        return $labels;
+    }</script>
+
+<script>
+{
+//#alg-start
+const COLS = 16, ROWS = 11, WX = 0.5;
+const coast = [3, 3, 2, 2, 3, 4, 4, 3, 2, 2, 3];
+const island = new Set(['6,7']);
+let seed = 20231;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const g = (r, c, r0, c0, s) => Math.exp(-((r - r0) ** 2 + (c - c0) ** 2) / s);
+const cells = [], idx = {};
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  if (c < coast[r] || island.has(r + ',' + c)) continue;
+  let T = 27.6 + 0.06 * c, S = 33.3 + 0.05 * c;
+  T += 0.5 * g(r, c, 3, 2, 5); S -= 1.8 * g(r, c, 3, 2, 5);
+  T += 0.5 * g(r, c, 9, 2, 4); S -= 1.6 * g(r, c, 9, 2, 4);
+  T -= 1.9 * g(r, c, 8, 9, 7); S += 0.35 * g(r, c, 8, 9, 7);
+  T += 0.8 * g(r, c, 1, 14, 6); S += 0.25 * g(r, c, 1, 14, 6);
+  T += (rnd() - 0.5) * 0.14; S += (rnd() - 0.5) * 0.08;
+  idx[r + ',' + c] = cells.length; cells.push({ r, c, T, S });
+}
+[[5, 12, 1.2, -0.6], [2, 8, -1.0, 0.6], [10, 14, 0.9, 0.5]].forEach(([r, c, dT, dS]) => { const i = idx[r + ',' + c]; if (i != null) { cells[i].T += dT; cells[i].S += dS; } });
+const N = cells.length;
+const z = a => { const n = a.length, m = a.reduce((s, x) => s + x, 0) / n, sd = Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / n) || 1; return a.map(x => (x - m) / sd); };
+const zT = z(cells.map(d => d.T)), zS = z(cells.map(d => d.S)), zR = z(cells.map(d => -d.r)), zC = z(cells.map(d => d.c));
+const adj = cells.map(d => { const o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const j = idx[(d.r + dr) + ',' + (d.c + dc)]; if (j != null) o.push(j); } return o; });
+const F2 = cells.map((_, i) => [zT[i], zS[i]]);
+const F4 = cells.map((_, i) => [zT[i], zS[i], WX * zR[i], WX * zC[i]]);
+const feat = m => m === 'spatial' ? F4 : F2;
+const dist = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += (a[k] - b[k]) ** 2; return Math.sqrt(s); };
+function neighborsAll(m, eps) {
+  const F = feat(m);
+  return cells.map((_, i) => {
+    if (m === 'network') { const o = [i]; for (const j of adj[i]) if (dist(F[i], F[j]) <= eps) o.push(j); return o.sort((a, b) => a - b); }
+    const o = []; for (let j = 0; j < N; j++) if (dist(F[i], F[j]) <= eps) o.push(j); return o;
+  });
+}
+function kdist(m, k) {
+  const F = feat(m), out = [];
+  for (let i = 0; i < N; i++) {
+    const cand = m === 'network' ? adj[i] : cells.map((_, j) => j).filter(j => j !== i);
+    if (cand.length < k) continue;
+    out.push(cand.map(j => dist(F[i], F[j])).sort((a, b) => a - b)[k - 1]);
+  }
+  return out.sort((a, b) => b - a);
+}
+const fmt = x => x.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+const nm = i => `(${cells[i].r + 1}, ${cells[i].c + 1})`;
+function* dbscan(P, S) {
+  const nb = neighborsAll(P.m, P.eps), core = nb.map(a => a.length >= P.mp), L = Array(N).fill(-1);
+  Object.assign(S, { nb, core, labels: L, stack: [], cur: -1, done: false, nc: 0 });
+  const useD = P.m === 'network' && P.ud;
+  yield { ln: [30, 33], txt: `Tìm hàng xóm của cả ${N} ô và đánh dấu lõi: ${core.filter(Boolean).length} ô có ít nhất ${P.mp} hàng xóm (tính cả chính nó).` };
+  let label = 0;
+  for (let i = 0; i < N; i++) {
+    if (L[i] !== -1 || !core[i]) continue;
+    const sum = [0, 0]; let cnt = 0, p = i; S.stack = []; S.cur = i; S.nc = label + 1;
+    yield { ln: [37, 42], txt: `Ô ${nm(i)} là lõi và chưa thuộc cụm nào, mở cụm ${label + 1}.` };
+    while (true) {
+      if (L[p] === -1) {
+        const dm = cnt ? Math.hypot(F2[p][0] - sum[0] / cnt, F2[p][1] - sum[1] / cnt) : 0;
+        S.cur = p;
+        if (useD && cnt && dm > P.dl) {
+          yield { ln: [44, 44], txt: `Ô ${nm(p)} lệch trung bình cụm ${fmt(dm)}, lớn hơn Δ ${fmt(P.dl)}: không nhận, ô chờ cụm khác.` };
+        } else {
+          L[p] = label; sum[0] += F2[p][0]; sum[1] += F2[p][1]; cnt++;
+          let pushed = 0;
+          if (core[p]) for (const q of nb[p]) if (L[q] === -1) { S.stack.push(q); pushed++; }
+          yield core[p]
+            ? { ln: [45, 51], txt: `Gán ${nm(p)} vào cụm ${label + 1}. Ô này là lõi nên đưa ${pushed} hàng xóm chưa có cụm vào hàng chờ (đang chờ ${S.stack.length}).` }
+            : { ln: [45, 45], txt: `Gán ${nm(p)} vào cụm ${label + 1} làm ô biên. Ô biên không loang tiếp.` };
+        }
+      }
+      if (!S.stack.length) break;
+      p = S.stack.pop();
+    }
+    S.cur = -1;
+    yield { ln: [54, 59], txt: `Hàng chờ rỗng: cụm ${label + 1} dừng ở ${cnt} ô.` };
+    label++;
+  }
+  S.done = true; S.cur = -1; S.stack = [];
+  yield { ln: [62, 62], txt: `Xong: ${label} cụm, ${L.filter(x => x < 0).length} ô nhiễu (nhãn −1).` };
+}
+function runAll(P) { const S = {}; for (const _ of dbscan(P, S)); return S; }
+//#alg-end
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const PAL = ['#0E7490', '#D97706', '#7C3AED', '#DB2777', '#2563EB', '#65A30D', '#B91C1C', '#0891B2', '#92400E', '#4B5563', '#C026D3', '#15803D'];
+const col = l => PAL[l % PAL.length];
+const P = { m: 'base', eps: 0.35, mp: 4, ud: false, dl: 0.8 };
+let S = {}, gen = null, ev = null, log = [], timer = null, sel = -1;
+
+const src = $('src').textContent.split('\n');
+$('code').innerHTML = src.map((l, k) => `<span data-l="${22 + k}"><i>${22 + k}</i>${esc(l)}</span>`).join('');
+
+function readP() {
+  P.m = document.querySelector('input[name=m]:checked').value;
+  P.eps = +$('eps').value; P.mp = +$('mp').value; P.ud = $('ud').checked; P.dl = +$('dl').value;
+}
+function writeP() {
+  $('m-' + P.m).checked = true; $('eps').value = P.eps; $('mp').value = P.mp; $('ud').checked = P.ud; $('dl').value = P.dl;
+}
+function syncCtl() {
+  $('eps-v').textContent = fmt(P.eps); $('mp-v').textContent = P.mp; $('dl-v').textContent = fmt(P.dl);
+  const net = P.m === 'network'; $('ud').disabled = !net; $('dl').disabled = !net || !P.ud;
+  $('code-note').innerHTML = net && P.ud
+    ? 'Đang bật Δ nên thực tế chạy <code>clusterHomogeneous()</code>: giống hàm dưới, chỉ thêm ở dòng 44 điều kiện ‖f(p) − trung bình cụm‖ ≤ Δ.'
+    : 'Hàm <code>cluster()</code> trong <code>app/Services/Dbscan/DbscanService.php</code>, đúng số dòng trong repo Backend.';
+  try { window.claude?.hot?.snapshot(() => ({ ...P })); } catch (e) {}
+}
+function start() { stop(); gen = dbscan({ ...P }, S); log = []; ev = null; next(); }
+function next() {
+  if (!gen || S.done) { start(); return; }
+  const r = gen.next(); if (r.done) return;
+  if (ev) log.unshift(ev.txt); log = log.slice(0, 6); ev = r.value; render();
+  if (S.done) stop();
+}
+function finish() { stop(); if (!gen || S.done) { gen = dbscan({ ...P }, S); log = []; } let r; while (!(r = gen.next()).done) ev = r.value; log = []; render(); }
+function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Tự chạy'; }
+function play() { if (timer) { stop(); return; } if (!gen || S.done) start(); timer = setInterval(next, +$('speed').value); $('play').textContent = 'Dừng'; }
+
+function look(i) {
+  const l = S.labels ? S.labels[i] : -1, core = S.core && S.core[i];
+  if (l >= 0) return core ? { f: col(l), o: 1, s: 'none' } : { f: col(l), o: 0.35, s: col(l) };
+  return { f: 'var(--sea)', o: 1, s: 'none', dot: core && !S.done, x: S.done };
+}
+function overlays(i) {
+  const nbSel = sel >= 0 && S.nb ? S.nb[sel] : [];
+  return { cur: i === S.cur, st: S.stack && S.stack.includes(i), sel: i === sel, nb: i !== sel && nbSel.includes(i) };
+}
+
+const mapEl = $('map'), tsEl = $('ts'), kdEl = $('kd');
+function drawMap() {
+  const W = mapEl.clientWidth || 600, s = W / COLS, H = s * ROWS, g2 = Math.max(1, s * 0.06);
+  mapEl.setAttribute('viewBox', `0 0 ${W} ${H}`); mapEl.style.height = H + 'px';
+  let h = '';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (idx[r + ',' + c] == null) h += `<rect x="${c * s}" y="${r * s}" width="${s}" height="${s}" fill="var(--land)"/>`;
+  cells.forEach((d, i) => {
+    const x = d.c * s + g2, y = d.r * s + g2, w = s - 2 * g2, L = look(i), O = overlays(i);
+    h += `<g data-i="${i}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="2" fill="${L.f}" fill-opacity="${L.o}"${L.s !== 'none' ? ` stroke="${L.s}" stroke-width="2"` : ''}/>`;
+    if (L.dot) h += `<circle cx="${x + w / 2}" cy="${y + w / 2}" r="${w * 0.12}" fill="var(--muted)"/>`;
+    if (L.x) h += `<path d="M${x + w * .3} ${y + w * .3}L${x + w * .7} ${y + w * .7}M${x + w * .7} ${y + w * .3}L${x + w * .3} ${y + w * .7}" stroke="var(--muted)" stroke-width="1.6"/>`;
+    if (O.st) h += `<rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${w - 4}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    if (O.nb) h += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${w - 3}" fill="none" stroke="var(--mark)" stroke-width="3"/>`;
+    if (O.sel) h += `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${w + 2}" fill="none" stroke="var(--mark)" stroke-width="4"/>`;
+    if (O.cur) h += `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${w + 2}" fill="none" stroke="var(--ink)" stroke-width="3.5"/>`;
+    h += '</g>';
+  });
+  h += `<text x="${s * 0.3}" y="${s * 0.75}" font-size="${Math.max(11, s * 0.36)}" fill="var(--muted)">Đất liền</text>`;
+  mapEl.innerHTML = '<title id="map-t">Bản đồ ô lưới tô theo cụm</title>' + h;
+}
+const xr = [Math.min(...zT), Math.max(...zT)], yr = [Math.min(...zS), Math.max(...zS)];
+function drawTS() {
+  const W = tsEl.clientWidth || 500, pad = 30, H = Math.round(W * 11 / 16);
+  const k = Math.min((W - pad - 10) / (xr[1] - xr[0]), (H - pad - 10) / (yr[1] - yr[0]));
+  const X = v => pad + (v - xr[0]) * k, Y = v => H - pad - (v - yr[0]) * k;
+  tsEl.setAttribute('viewBox', `0 0 ${W} ${H}`); tsEl.style.height = H + 'px';
+  let h = `<line x1="${pad}" y1="${H - pad}" x2="${W - 6}" y2="${H - pad}" stroke="var(--line)"/><line x1="${pad}" y1="6" x2="${pad}" y2="${H - pad}" stroke="var(--line)"/>`;
+  h += `<text x="${W - 8}" y="${H - 10}" text-anchor="end" font-size="13" fill="var(--muted)">nhiệt độ →</text><text x="${pad + 6}" y="18" font-size="13" fill="var(--muted)">↑ độ mặn</text>`;
+  if (sel >= 0 && P.m === 'base') h += `<circle cx="${X(zT[sel])}" cy="${Y(zS[sel])}" r="${P.eps * k}" fill="var(--mark)" fill-opacity="0.12" stroke="var(--mark)" stroke-width="2" stroke-dasharray="5 3"/>`;
+  const r = Math.max(4, W / 110);
+  cells.forEach((d, i) => {
+    const L = look(i), O = overlays(i), cx = X(zT[i]), cy = Y(zS[i]);
+    h += `<g data-i="${i}" style="cursor:pointer">`;
+    if (L.x) h += `<path d="M${cx - r} ${cy - r}L${cx + r} ${cy + r}M${cx + r} ${cy - r}L${cx - r} ${cy + r}" stroke="var(--muted)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${r + 2}" fill="transparent"/>`;
+    else h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${L.f === 'var(--sea)' ? 'var(--muted)' : L.f}" fill-opacity="${L.f === 'var(--sea)' ? 0.35 : L.o}"${L.s !== 'none' ? ` stroke="${L.s}" stroke-width="2"` : ''}/>`;
+    if (O.st) h += `<circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+    if (O.nb) h += `<circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="none" stroke="var(--mark)" stroke-width="2.5"/>`;
+    if (O.sel) h += `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="var(--mark)" stroke-width="3.5"/>`;
+    if (O.cur) h += `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    h += '</g>';
+  });
+  tsEl.innerHTML = '<title id="ts-t">Các ô trong không gian nhiệt độ, độ mặn</title>' + h;
+}
+let kdCache = { key: '', v: [] };
+function drawKD() {
+  const key = P.m + P.mp; if (kdCache.key !== key) kdCache = { key, v: kdist(P.m, P.mp - 1) };
+  const v = kdCache.v, W = kdEl.clientWidth || 500, H = 220, pl = 40, pb = 28, pt = 12;
+  const ymax = Math.max(1.5, v[0] || 1), X = i => pl + i / Math.max(1, v.length - 1) * (W - pl - 10), Y = y => pt + (1 - Math.min(y, ymax) / ymax) * (H - pt - pb);
+  kdEl.setAttribute('viewBox', `0 0 ${W} ${H}`); kdEl.style.height = H + 'px';
+  let h = `<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  [0, 0.5, 1, 1.5].filter(t => t <= ymax).forEach(t => { h += `<line x1="${pl}" x2="${W - 10}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-width="0.8"/><text x="${pl - 6}" y="${Y(t) + 4}" text-anchor="end" font-size="13" fill="var(--muted)">${fmt(t)}</text>`; });
+  h += `<polyline points="${v.map((y, i) => X(i) + ',' + Y(y)).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="2.5"/>`;
+  const below = v.filter(y => y <= P.eps).length, ye = Y(P.eps);
+  h += `<line x1="${pl}" x2="${W - 10}" y1="${ye}" y2="${ye}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  h += `<text x="${W - 12}" y="${ye - 6}" text-anchor="end" font-size="13" fill="var(--ink)">ε = ${fmt(P.eps)} · ${below} ô lõi</text>`;
+  h += `<text x="${pl}" y="${H - 6}" font-size="13" fill="var(--muted)">ô, xếp theo khoảng cách giảm dần (k = ${P.mp - 1})</text>`;
+  kdEl.innerHTML = '<title id="kd-t">Đồ thị k-distance với đường ε</title>' + h;
+  kdEl.onclick = e => { const b = kdEl.getBoundingClientRect(), y = (e.clientY - b.top) * H / b.height; P.eps = Math.round(Math.max(0.05, Math.min(1.5, (1 - (y - pt) / (H - pt - pb)) * ymax)) * 100) / 100; writeP(); changed(); };
+}
+function info() {
+  if (sel < 0) { $('info').textContent = 'Bấm hoặc rê chuột lên một ô để xem hàng xóm của nó (viền vàng).'; return; }
+  const d = cells[sel], n = S.nb ? S.nb[sel].length : 0, core = n >= P.mp;
+  const l = S.labels ? S.labels[sel] : -1;
+  const role = l >= 0 ? (core ? `lõi của cụm ${l + 1}` : `biên của cụm ${l + 1}`) : (S.done ? 'nhiễu' : core ? 'lõi, chưa gán cụm' : 'chưa gán cụm');
+  $('info').innerHTML = `Ô <b>${nm(sel)}</b> · T ${fmt(d.T)} °C · S ${fmt(d.S)} · <b>${n}</b> hàng xóm ${core ? '≥' : '<'} MinPts ${P.mp} → <b>${esc(role)}</b>`
+    + (P.m === 'spatial' ? ' <span class="note">(F4.4 tính cả vị trí nên hàng xóm không nằm gọn trong một vòng tròn trên hình T-S)</span>' : '')
+    + (P.m === 'network' ? ' <span class="note">(F4.5 chỉ xét 8 ô kề trên lưới)</span>' : '');
+}
+function render() {
+  syncCtl(); drawMap(); drawTS(); drawKD(); info();
+  $('now').textContent = ev ? ev.txt : '';
+  $('log').innerHTML = log.map(t => `<li>${esc(t)}</li>`).join('');
+  const L = S.labels || [], C = S.core || [];
+  $('s-c').textContent = S.done ? new Set(L.filter(x => x >= 0)).size : (S.nc || 0);
+  $('s-core').textContent = L.filter((x, i) => x >= 0 && C[i]).length;
+  $('s-bd').textContent = L.filter((x, i) => x >= 0 && !C[i]).length;
+  $('s-un').textContent = L.filter(x => x < 0).length; $('s-un-l').textContent = S.done ? 'nhiễu' : 'chưa gán';
+  document.querySelectorAll('#code span').forEach(e => { const n = +e.dataset.l; e.classList.toggle('on', !!ev && n >= ev.ln[0] && n <= ev.ln[1]); });
+}
+function changed() { readP(); finish(); }
+
+const presets = [
+  { t: 'ε quá nhỏ', d: 'Ít ô đủ hàng xóm để làm lõi, phần lớn vùng biển thành nhiễu.', p: { m: 'base', eps: 0.12, mp: 4, ud: false } },
+  { t: 'ε quá lớn', d: 'Mọi ô dính vào một cụm, mất hết cấu trúc khối nước.', p: { m: 'base', eps: 1.0, mp: 4, ud: false } },
+  { t: 'Nền: một cụm ở hai nơi', d: 'Hai cửa sông cách xa nhau nhưng giống T-S nên rơi chung một cụm trên bản đồ.', p: { m: 'base', eps: 0.35, mp: 4, ud: false } },
+  { t: 'Thêm vị trí (F4.4)', d: 'Khoảng cách gồm cả tọa độ, hai cửa sông tách thành hai cụm.', p: { m: 'spatial', eps: 0.45, mp: 4, ud: false } },
+  { t: 'Mạng lưới không Δ: nối chuỗi', d: 'T, S đổi từ từ giữa các ô kề nên gần như cả vùng nối thành một cụm.', p: { m: 'network', eps: 0.6, mp: 4, ud: false } },
+  { t: 'Mạng lưới có Δ', d: 'Ô chỉ vào cụm khi gần trung bình cụm, chuỗi bị cắt thành các khối nước liền mạch.', p: { m: 'network', eps: 0.6, mp: 4, ud: true, dl: 0.8 } },
+];
+$('pre').innerHTML = presets.map((x, i) => `<article><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><button type="button" data-p="${i}">Thử</button></article>`).join('');
+$('pre').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; Object.assign(P, { ud: false, dl: 0.8 }, presets[+b.dataset.p].p); writeP(); readP(); finish(); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
+
+$('ctl').addEventListener('input', e => { if (e.target.id !== 'speed') changed(); });
+$('step').onclick = () => { stop(); next(); };
+$('play').onclick = play;
+$('finish').onclick = finish;
+$('reset').onclick = start;
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+const pick = e => { const t = e.target.closest('[data-i]'); if (t && +t.dataset.i !== sel) { sel = +t.dataset.i; drawMap(); drawTS(); info(); } };
+[mapEl, tsEl].forEach(el => { el.addEventListener('pointerover', pick); el.addEventListener('click', pick); });
+document.addEventListener('keydown', e => { if (e.target.closest('input,select,button')) return; if (e.key === 'ArrowRight') { stop(); next(); } });
+
+const roMap = new ResizeObserver(drawMap); roMap.observe(mapEl);
+const roTs = new ResizeObserver(drawTS); roTs.observe(tsEl);
+const roKd = new ResizeObserver(drawKD); roKd.observe(kdEl);
+
+const boot = d => {
+  if (d && typeof d.eps === 'number') Object.assign(P, d);
+  writeP(); readP(); sel = idx['3,4'] ?? -1;
+  gen = dbscan({ ...P }, S); log = [];
+  for (let k = 0; k < 14; k++) { const r = gen.next(); if (r.done) break; if (ev) log.unshift(ev.txt); ev = r.value; }
+  log = log.slice(0, 6); render();
+};
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

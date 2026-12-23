@@ -1,6 +1,6 @@
 # Architecture - Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến
 
-> Cập nhật: 2026-12-16 · Đồng bộ tới commit: Backend `1da5aaf` · Frontend `435c1fa` · INfra `97e9cc4` · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14), F2.2 phần đọc tệp .nc đã code (2026-12-14), Đ13 phần code (compose Prod, N3-N6, sao lưu) đã code (2026-12-15), số mảnh F5.1 kề 8 hướng đã code (2026-12-16), F2.2 tải trực tiếp Copernicus đã code (2026-12-16, chờ tài khoản hợp lệ để tải thật)
+> Cập nhật: 2026-12-23 · Đồng bộ tới commit: Backend `f7625cf` · Frontend `5bf0e6b` · INfra `b9011c5` (đã gồm các sửa lỗi kiểm thử vòng 1-3) · Trạng thái: ✅ Đã chốt (2026-12-04), Đợt 1 đã code (2026-12-07), Đ5, Đ6 đã code (2026-12-11), Đ7-Đ9 đã code (2026-12-12), Đ10, Đ11 (F1.8, F1.9, F6.8) đã code (2026-12-14), N7 (G12) Δ đồng nhất cụm đã code (2026-12-14), F2.2 phần đọc tệp .nc đã code (2026-12-14), Đ13 phần code (compose Prod, N3-N6, sao lưu) đã code (2026-12-15), số mảnh F5.1 kề 8 hướng đã code (2026-12-16), F2.2 tải trực tiếp Copernicus đã code (2026-12-16, chờ tài khoản hợp lệ để tải thật)
 >
 > Kiến trúc **mục tiêu** dựng theo Trigger 0 của [architecture-sync](../../.claude/rules/architecture-sync.md) (dự án chưa có code), cùng khung mục với `/achitecture-plan`.
 > Ký hiệu: ✅ có trong code · 🔲 đã chốt, chưa code · ⚠️ lệch / cần xem lại · ~~gạch~~ đã bỏ.
@@ -14,7 +14,7 @@
 |---|---|---|
 | SPA React | Trang công khai (bản đồ, so sánh) + khu nghiên cứu/quản trị | ✅ đủ 17 màn hình; Đợt 1 gọi API thật (`src/services/client.ts`), phần đợt sau báo "Chưa có ở Đợt 1"; vẫn chạy được với dữ liệu mẫu (`VITE_USE_MOCK=true`) |
 | API Laravel (PHP-FPM) | Xác thực, phân quyền, dữ liệu, tạo job, đọc kết quả | ✅ Đợt 1: F1.1-F1.5, F2.1, F2.3-F2.6, F3.1-F3.4, F6.1-F6.2 (`app/Http/Controllers/Api/V1/`) · ✅ Đ5: F4.1, F4.3-F4.5, F4.7, F5.1 (`RunController`) · ✅ Đ6: F4.6 (`BatchController`), F1.10 (`NotificationController`) · ✅ Đ7: F5.2-F5.4 (`ComparisonController`) · ✅ Đ8: F4.8 (`PublicationController`), F6.3-F6.5 (`PublicController`) · ✅ Đ9: F4.2 (`KDistanceController`), F4.9 (`TemplateController`) · ✅ Đ10: F1.6 (`AuditLogController`), F1.7 (`UserController::resetPassword`), F5.5 (`ReportController`) · ✅ Đ11: F1.8, F1.9 (`FeedbackController`) · ✅ Đ13: N6 (`QueueController`) · ✅ F2.2 nhận tệp .nc (`DatasetVersionController::preview` + `NetcdfConverter`) · ✅ F2.2 tải trực tiếp (`CopernicusDownloadController` + `DownloadCopernicusJob`; tài khoản trong `.env` Dev bị Copernicus từ chối 2026-12-16, chưa tải thật) |
-| Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · ✅ `scheduler` (chỉ Prod, `schedule:work`: dọn job lỗi quá 30 ngày, token hết hạn; `routes/console.php`) |
+| Worker Laravel (2 loại) | Chạy DBSCAN, nhập dữ liệu, dựng mạng lưới, ARI, báo cáo; gọi Python | ✅ `worker` (hàng `default`: `RunDbscanJob`; `maintenance`: `ImportDatasetJob`, `BuildNetworkJob`) · ✅ `worker-batch` (hàng `batch`: `RunDbscanJob` chế độ lô, `FinalizeBatchJob`; số bản `BATCH_WORKERS`) · ✅ `scheduler` (chỉ Prod, `schedule:work`: dọn job lỗi quá 30 ngày, token hết hạn, ✅ `khdb:prune-raw` Chủ nhật 03:00 xóa tệp gốc mồ côi trên MinIO; `routes/console.php`) |
 | Python 3.14 (trong image `khdb-backend`, dùng cho cả `app` và `worker`) | NetCDF → CSV; chỉ số F5.1 | ✅ chỉ số F5.1 (`python/metrics.py`) · ✅ NetCDF → CSV (`python/to_csv.py`, F2.2, gọi trong request preview, ~0,6 s cho 5 năm Khánh Hòa) · ✅ tải Copernicus (`python/download_copernicus.py`, venv `/opt/copernicus`, chạy trong `worker`) |
 | MySQL 8.4 | 14 bảng theo ERD | ✅ 14/14 bảng (Đợt 1 + Đ5: `run_batches`, `clustering_runs`, `cluster_labels` + Đ6: `notifications` + Đ9: `config_templates` + Đ11: `feedbacks`) + bảng hệ thống framework (§9; `job_batches` dùng cho `Bus::batch` của F4.6) |
 | Redis 7 | Hàng đợi, cache, session, tiến độ lô, đếm đăng nhập sai, dữ liệu G (không TTL) | ✅ · Prod: AOF + `maxmemory` + `volatile-lru` (N5) |
@@ -74,7 +74,7 @@ KhanhHoa-Marine-DBSCAN-Backend/          ✅ Đợt 1 (🔲 phần đánh dấu)
 
 KhanhHoa-Marine-DBSCAN-Frontend/         ✅
 ├── src/components/        # Button, Field, Modal, Toast, Tabs, States (tải/rỗng/lỗi), Page, Badge, Icon
-├── src/features/          # auth (AuthContext, RequireAuth), map (GridMap canvas, TimeBar N1, DetailPanel, Legend, BBoxPreview),
+├── src/features/          # auth (AuthContext, RequireAuth), map (GridMap canvas, TimeBar N1, DetailPanel, Legend, BBoxPreview: N13 vẽ khung, `land.ts` + `data/land-bien-dong.json` mặt nạ đất liền tải riêng; N14: `useDayNight.ts` chế độ sáng/tối, `borders.ts` + `data/borders-bien-dong.json` biên giới tải riêng, `zones.ts` viền cụm, `map-theme.css`),
 │                          # charts (So sánh, ARI, k-distance, T-S), notifications (chuông), feedback (hộp thoại F1.8)
 ├── src/layouts/           # PublicLayout, AppLayout (thanh bên theo vai trò, ô "Vùng làm việc"), UserMenu
 ├── src/store/             # RegionContext: vùng làm việc đang chọn (nhớ trong localStorage), phiên bản dữ liệu đang dùng
@@ -114,7 +114,7 @@ flowchart LR
     S3[("✅ MinIO bucket khdb<br/>console :9001")]
   end
   CMEMS["Copernicus Marine<br/>GLORYS12V1"]
-  OSM["OpenStreetMap tiles"]
+  OSM["Esri World Imagery tiles"]
 
   SPA -- "dev: cùng origin :8888" --> VITE
   VITE -- "/api, /sanctum" --> NGX
@@ -168,6 +168,7 @@ flowchart LR
 
 - ✅ Khóa tạm: đếm lần sai trong Redis `khdb:v1:rate_limit:login:{sha1(email)}` (`Services/Auth/LoginService.php`); lần thứ 5 → ghi `users.locked_until = now + 15 phút` (F1.1). Ngoài ra throttle `login` 30 lần/phút/IP.
 - ✅ `users.is_active = false` → từ chối đăng nhập (403); phiên/token đang mở bị hủy ở request kế tiếp (`EnsureUserIsActive`) (F1.4).
+- ✅ Xóa mềm (N10): `users.deleted_at` khác null → `User` (SoftDeletes) không còn được tìm thấy khi đăng nhập hay khi nạp phiên/token; token Bearer bị xóa ngay lúc xóa (`UserController::destroy`).
 - F1.7 "bắt buộc đổi mật khẩu lần đăng nhập kế tiếp": ERD không có cột cờ → khóa Redis `khdb:v1:user:{id}:must_change_password` (§25 G2); `GET /auth/me` trả cờ này để giao diện chuyển sang đổi mật khẩu. ✅ cờ đặt khi admin tạo tài khoản và khi cấp lại mật khẩu (`POST /users/{id}/reset-password`, không áp cho chính mình; đổi mật khẩu làm mọi phiên cookie hết hiệu lực, token Bearer bị xóa)
 
 ## 8. Authorization
@@ -230,6 +231,10 @@ erDiagram
   }
 ```
 
+✅ N10 (2026-12-19): `users.deleted_at` nullable (`database/migrations/2026_12_19_000001_add_deleted_at_to_users_table.php`, `SoftDeletes` ở `app/Models/User.php`). Email vẫn duy nhất cả với tài khoản đã xóa. Quan hệ `belongsTo(User)` của `RunBatch`, `ClusteringRun`, `AuditLog`, `Feedback` (`user`, `handler`) dùng `withTrashed()` để giữ tên người thực hiện.
+
+✅ N11 (2026-12-21): `regions.deleted_at` nullable (`database/migrations/2026_12_21_000001_add_deleted_at_to_regions_table.php`, `SoftDeletes` ở `app/Models/Region.php`). Mọi truy vấn `Region` (danh sách, route binding kể cả `/public/regions/{id}/*`, `PublicController::regions`) tự bỏ vùng đã xóa; `dataset_versions`, `cells`, `observations`, `grid_networks`, lần chạy, bản công bố giữ nguyên. `RunController::index`, `BatchController::index` lọc bỏ phần của vùng đã xóa; `NetworkController::edges` trả 404.
+
 Ràng buộc, chỉ mục theo ERD: `uniq_users_email`, `uniq_cells_region_id_row_col`, `uniq_observations_dataset_version_id_cell_id_time`, `uniq_grid_edges_network_id_from_cell_id_to_cell_id`, `idx_clustering_runs_month_method_is_published`, `idx_clustering_runs_dataset_version_id_method_month`, PK `(run_id, cell_id)`, `idx_notifications_user_id_read_at`. CASCADE cho `observations`, `grid_edges`, `cluster_labels`; SET NULL cho `batch_id`, `network_id`, `feedbacks.user_id`, `handled_by`.
 
 Cách dùng ERD không thêm cột:
@@ -260,14 +265,15 @@ Cách dùng ERD không thêm cột:
 | Nhóm | Endpoint chính | Auth |
 |---|---|---|
 | Auth | ✅ `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/session` (công khai); `POST /auth/token` (chỉ dev) | Không / V,R,A |
-| Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · ✅ `/public/regions/{id}/comparison?from=&to=` (chỉ bản công bố, cache Redis 10 phút) · ✅ `/clusters?month=&method=` (F6.3, F6.5; 404 khi chưa công bố), `/cells/{cellId}?month=` (F6.4); `/public/regions` chỉ vùng có bản công bố (R3); `/months` kèm `published` theo thuật toán · 🔲 `POST /feedbacks` | Không |
-| Vùng, dữ liệu | ✅ `GET/POST/PATCH /regions`; `POST /regions/{id}/dataset-versions/preview` (multipart CSV hoặc NetCDF `.nc`, kiểm tệp + lưu MinIO); `POST /regions/{id}/dataset-versions` (`{upload_id, code?, on_duplicate}` → 202); `GET/PATCH/DELETE /dataset-versions/{id}`; `GET /dataset-versions/{id}/stats`, `/observations` · ✅ F2.2 `GET/POST /regions/{id}/downloads` (`{month_from, month_to}` → 202; 409 vùng đang có lần tải chưa xong, 422 khoảng tháng sai/quá 120 tháng/trước 1993-01, 503 thiếu tài khoản), `GET /regions/{id}/downloads/{uuid}` (quyền `datasets.write`) | A (đọc vùng, phiên bản, stats: R,A) |
-| Mạng lưới | ✅ `POST /regions/{id}/networks` (202); `GET /regions/{id}/networks`, `/networks/{id}`, `/networks/{id}/edges?month=&alpha=&beta=&gamma=` | A / R,A |
-| Phân cụm | ✅ `POST /runs` (202; trùng tham số → 200 `reused`), `GET /runs` (lọc `region_id`, `method`, `month`, `status`, `mine`, `published`), `/runs/{id}`, `/runs/{id}/labels` (nhãn theo thứ tự ô `/grid` + tóm tắt cụm), `DELETE /runs/{id}` (chỉ của mình); `DELETE /dataset-versions/{id}?confirm=1` (F2.6) · ✅ `GET /dataset-versions/{id}/k-distance?month=&k=&method=&w_*=&network_id=` (cache Redis 24 giờ); `GET/POST /batches` (N8: `eps_by_method` ε riêng từng thuật toán), `GET /batches/{id}`, `POST /batches/{id}/cancel` (Đ6); CRUD `/config-templates` (chỉ của mình, tên không trùng); `POST /runs` nhận `template_id` | R |
+| Công khai | ✅ `GET /public/regions`, `/public/regions/{id}/grid` (ETag/304), `/months`, `/values?month=` · ✅ `/public/regions/{id}/comparison?from=&to=` (chỉ bản công bố, cache Redis 10 phút; vùng chưa công bố 404 như id không tồn tại, ✅ BUG-R3-13) · ✅ `/clusters?month=&method=` (F6.3, F6.5; 404 khi chưa công bố), `/cells/{cellId}?month=` (F6.4); `/public/regions` chỉ vùng có bản công bố (R3); `/months` kèm `published` theo thuật toán · 🔲 `POST /feedbacks` | Không |
+| Khu làm việc, dữ liệu gốc | ✅ (BUG-R2-26, N-05 chốt 2026-12-21): `GET /regions/{id}/grid`, `/months`, `/values?month=`, `/cells/{cellId}?month=` (cần đăng nhập, `can:datasets.read` = nhà nghiên cứu, quản trị; tên route `workspace.*`, dùng chung `PublicController`, `Cache-Control: private`). API công khai `grid`, `months`, `values`, `cells` trả 404 "Vùng chưa công bố kết quả." khi vùng chưa có bản công bố (`PublicController::hiddenFromPublic`). Frontend chọn nguồn ở `useDataSource()` (`src/features/map/useMapData.ts`): nhà nghiên cứu, quản trị đã đổi mật khẩu tạm dùng route khu làm việc |
+| Vùng, dữ liệu | ✅ `GET/POST/PATCH /regions`; ✅ N11 `DELETE /regions/{id}` (`{name}` xác nhận; 409 khi còn việc dở), `POST /regions/{id}/restore`, `GET /regions?status=deleted`; `POST /regions/{id}/dataset-versions/preview` (multipart CSV hoặc NetCDF `.nc`, kiểm tệp + lưu MinIO); `POST /regions/{id}/dataset-versions` (`{upload_id, code?, on_duplicate}` → 202); `GET/PATCH/DELETE /dataset-versions/{id}`; `GET /dataset-versions/{id}/stats`, `/observations` · ✅ F2.2 `GET/POST /regions/{id}/downloads` (`{month_from, month_to}` → 202; 409 vùng đang có lần tải chưa xong, 422 khoảng tháng sai/quá 120 tháng/trước 1993-01, 503 thiếu tài khoản), `GET /regions/{id}/downloads/{uuid}` (quyền `datasets.write`) | A (đọc vùng, phiên bản, stats: R,A) |
+| Mạng lưới | ✅ `POST /regions/{id}/networks` (202); `GET /regions/{id}/networks`, `/networks/{id}`, `/networks/{id}/edges?month=&alpha=&beta=&gamma=` · ✅ N12 `DELETE /networks/{id}` (409 khi đang dựng hoặc còn lần chạy dùng; `grid_edges` xóa theo) | A / R,A |
+| Phân cụm | ✅ `POST /runs` (202; trùng tham số → 200 `reused`), `GET /runs` (lọc `region_id`, `method`, `month`, `status`, `mine`, `published`), `/runs/{id}`, `/runs/{id}/labels` (nhãn theo thứ tự ô `/grid` + tóm tắt cụm), `DELETE /runs/{id}` (chỉ của mình); `DELETE /dataset-versions/{id}?confirm=1` (F2.6) · ✅ `GET /dataset-versions/{id}/k-distance?month=&k=&method=&w_*=&network_id=` (cache Redis 24 giờ); `GET/POST /batches` (N8: `eps_by_method` ε riêng từng thuật toán), `GET /batches/{id}`, `POST /batches/{id}/cancel` (Đ6), ✅ N12 `DELETE /batches/{id}` (chủ lô; 409 khi lô đang chạy hoặc có lần chạy đã công bố; lần chạy lô khác dùng lại giữ, `batch_id` = NULL; trả `{deleted_runs, kept_runs}`); CRUD `/config-templates` (chỉ của mình, tên không trùng); `POST /runs` nhận `template_id` | R |
 | Công bố | ✅ `POST /runs/{id}/publish` (`{confirm}`; 409 `{current_id}` khi đã có bản khác), `DELETE /runs/{id}/publish` | A |
-| Đánh giá | ✅ `GET /comparison?dataset_version=&batch_id=&from=&to=` (R, A), `GET /comparison/batches?dataset_version=` (R, A), `GET /stability?dataset_version=&method=&batch_id=` (R) · ✅ `GET /reports` (của mình, phân trang), `POST /reports` (202, `{region_id, batch_id?, format: pdf|xlsx|csv, sections, from, to}`; không có lô xong → 422), `GET /reports/{id}/download` (`{filename, mime, encoding: base64, content}`; chưa xong → 409) (R) · ~~`POST /runs/{id}/metrics`~~ (bỏ: chỉ số tính trong job) | R |
-| Quản trị | ✅ `GET/POST /users`, `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm), `POST /users/{id}/reset-password` (trả mật khẩu tạm một lần), `GET /audit-logs?action=&user_id=&from=&to=&page=`, `GET /feedbacks?type=&status=&from=&to=`, `PATCH /feedbacks/{id}` (`type`, `status`, `note`, `in_roadmap`), `GET /feedbacks/{id}/images/{n}` (ảnh, `nosniff`, CSP `default-src 'none'`) · ✅ `GET /queues` (N6: `queues[]{name, pending, delayed, reserved, oldest_wait_s, recent}`, `failed{total, by_queue, latest}`) | A |
-| Thông báo | ✅ `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` (chỉ của mình) | R,A |
+| Đánh giá | ✅ `GET /comparison?dataset_version=&batch_id=&from=&to=` (R, A), `GET /comparison/batches?dataset_version=` (R, A), `GET /stability?dataset_version=&method=&batch_id=` (R) · ✅ `GET /reports` (của mình, phân trang), `POST /reports` (202, `{region_id, batch_id?, format: pdf|xlsx|csv, sections, from, to}`; không có lô xong → 422), `GET /reports/{id}/download` (`{filename, mime, encoding: base64, content}`; chưa xong → 409), ✅ N12 `DELETE /reports/{id}` (của mình; đang tạo → 409; xóa tệp MinIO) (R) · ~~`POST /runs/{id}/metrics`~~ (bỏ: chỉ số tính trong job) | R |
+| Quản trị | ✅ `GET/POST /users` (`POST` nhận `password` tùy chọn làm mật khẩu tạm; `GET ?status=active|locked|deleted`), `GET/PATCH /users/{id}` (vai trò, khóa/mở, gỡ khóa tạm), ✅ N10 `DELETE /users/{id}` (xóa mềm, 204), `POST /users/{id}/restore`, `POST /users/{id}/reset-password` (trả mật khẩu tạm một lần), `GET /audit-logs?action=&user_id=&from=&to=&page=`, `GET /feedbacks?type=&status=&from=&to=`, `PATCH /feedbacks/{id}` (`type`, `status`, `note`, `in_roadmap`), ✅ N12 `DELETE /feedbacks/{id}` (xóa kèm ảnh MinIO), `GET /feedbacks/{id}/images/{n}` (ảnh, `nosniff`, CSP `default-src 'none'`) · ✅ `GET /queues` (N6: `queues[]{name, pending, delayed, reserved, oldest_wait_s, recent}`, `failed{total, by_queue, latest}`) | A |
+| Thông báo | ✅ `GET /notifications`, `/notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all`, ✅ N12 `DELETE /notifications/{id}`, `DELETE /notifications` (xóa mọi thông báo đã đọc) (chỉ của mình) | R,A |
 | Hệ thống | ✅ `GET /health` (MySQL, Redis, MinIO; 503 khi lỗi); `/api/documentation` (chỉ dev: Nginx Prod chỉ chuyển `/api/v1`, `/sanctum` tới PHP) | Không |
 | Danh sách bổ sung (2026-12-04, giao diện cần) | `GET /regions/{id}/dataset-versions`, `GET /regions/{id}/networks`, `GET /dataset-versions/{id}/observations?month=&page=`, `GET /batches`, `GET /reports`, `POST /notifications/read-all` | như nhóm tương ứng |
 
@@ -322,6 +328,8 @@ sequenceDiagram
 
 **Tải trực tiếp (F2.2, cần tài khoản Copernicus Marine):** `POST /regions/{id}/downloads` kiểm khoảng tháng và tài khoản, khóa theo vùng (một lần tải chưa xong mỗi vùng) → `DownloadCopernicusJob` (hàng `maintenance`, timeout 1.200 s): `CopernicusDownloader` chạy `python/download_copernicus.py` bằng venv `/opt/copernicus` (`copernicusmarine.subset`, bộ `cmems_mod_glo_phy_my_0.083deg_P1M-m`, thetao, so, uo, vo, tầng 0,494 m, khung = khung tọa độ vùng; tài khoản chỉ truyền qua biến môi trường của tiến trình) → `.nc` tạm → `NetcdfConverter::preview` như tệp tải lên → lưu bản xem trước (có `source.origin = copernicus`) vào trạng thái lần tải. Trạng thái: `queued` → `downloading` → `converting` → `done` hoặc `failed` (mã lỗi `credentials`, `network`, `request`, `convert`, `unknown`). Giao diện hỏi 2 s/lần, xong thì mở cùng hộp xem trước; người quản trị xác nhận bằng Bước 2 với `upload_id`. Kiểm thật 2026-12-16: tài khoản trong `.env` Dev bị từ chối (`InvalidUsernameOrPassword`, cả `copernicusmarine login --check-credentials-valid`), hệ thống báo đúng lỗi `credentials`; chưa đối chiếu được dữ liệu tải thật.
 
+**Tự dựng mạng lưới sau lần nhập đầu (N9, 2026-12-18) ✅:** `ImportDatasetJob` nhập xong có dòng hợp lệ → transaction khóa dòng `regions` → vùng chưa có `grid_networks` nào và phiên bản vừa nhập đang dùng → tạo mạng `ImportDatasetJob::AUTO_NETWORK` (8 hướng, h=1, như mạng #24) + đặt trạng thái `building` → ghi `auto_network_id` vào báo cáo nhập → xếp `BuildNetworkJob` (hàng `maintenance`, ghi `audit_logs` `network.build` dưới tên người nhập). Vùng đã có mạng lưới thì bỏ qua; mạng tham số khác vẫn dựng tay qua `POST /regions/{id}/networks`.
+
 ### 11.5 Xuất báo cáo (F5.5) ✅
 
 `POST /reports` (quyền `reports.write`) → chọn lô (`batch_id` hoặc lô xong gần nhất của phiên bản đang dùng; không có → 422) → ghi `report:{id}` trạng thái `queued` (G11) + `audit_logs` `report.create` → 202 → `GenerateReportJob` (hàng `maintenance`) → `ReportBuilder` đọc kết quả đã lưu qua `ComparisonService` (cấu hình lô, chỉ số theo tháng và trung bình, ARI, nhãn tháng cuối của 3 phương pháp), không chạy lại thuật toán → PDF (dompdf, biểu đồ đường và bản đồ cụm vẽ SVG), Excel (mỗi nội dung một trang tính) hoặc CSV (openspout) → MinIO `reports/{user}/{id}.{ext}` → `done` + kích thước (lỗi → `failed`, ghi log). `GET /reports/{id}/download` chỉ cho chủ báo cáo, trả base64 trong JSON. PNG từng biểu đồ, bản đồ xuất ở trình duyệt (ghép các canvas). Đo trên máy dev: PDF 42 KB, Excel 54 KB, CSV 52 KB, tạo trong 1-4 giây.
@@ -357,7 +365,7 @@ Frontend: `pages → features → services (API client, TanStack Query) → hook
 |---|---|---|---|
 | Copernicus Marine (GLORYS12V1) | F2.2 tải NetCDF (Could; dữ liệu Khánh Hòa đã có sẵn) | `python/download_copernicus.py` (copernicusmarine 2.5.2) trong `DownloadCopernicusJob` → `to_csv.py` | ✅ đã code, test giả lập lần tải; ⚠️ tài khoản Dev bị từ chối 2026-12-16, chưa tải thật. Vẫn nhập được `.nc` tải thủ công qua preview |
 | MinIO (S3) | Tệp gốc, ảnh, báo cáo | Laravel Storage driver S3, path-style (`throw: true`) | ✅ CSV gốc `raw/`, báo cáo `reports/{user}/{id}.{ext}` (chỉ tải qua API có kiểm chủ sở hữu), ảnh phản hồi `feedback/{id}/{n}.{ext}` (chỉ quản trị viên xem qua API) |
-| OpenStreetMap tiles | Nền bản đồ F6.1 | Leaflet tile layer từ trình duyệt, `https://tile.openstreetmap.org` (đổi bằng `VITE_TILE_URL`, `none` để tắt khi không có internet) | ✅ |
+| ~~OpenStreetMap tiles~~ (bỏ, 2026-12-23: ghi Hoàng Sa, Trường Sa bằng chữ Trung Quốc) → ~~Esri World Ocean Base~~ (bỏ, 2026-12-23: đất liền nhạt) → Esri World Imagery | Nền bản đồ F6.1 | Leaflet tile layer từ trình duyệt, `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer` (ảnh vệ tinh, không chữ, không ranh giới, ô gốc tới mức 18; `src/features/map/tiles.ts`); ban đêm làm tối bằng CSS filter (`map-theme.css`, N14); biên giới trên đất liền vẽ từ dữ liệu tĩnh Natural Earth 1:10m (public domain) lọc theo quan điểm Việt Nam, đóng gói sẵn trong `src/features/map/data/borders-bien-dong.json` (tạo bằng `scripts/build-borders.py`, không gọi dịch vụ ngoài lúc chạy); nhãn địa danh tiếng Việt vẽ đè bằng `src/features/map/vn-labels.ts` (Quần đảo Hoàng Sa, Trường Sa ghi "(Việt Nam)"). Đổi bằng `VITE_TILE_URL` (khi đó không vẽ nhãn), `none` để tắt nền. CSP `img-src` Prod phải thêm `https://server.arcgisonline.com` | ✅ |
 
 ## 14. Configuration
 
@@ -375,6 +383,8 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅
 | Backend | `KHDB_PYTHON_BIN` (mặc định `python3`; thời gian chờ cố định 120 s trong `PythonMetricsClient`) | Gọi `python/metrics.py` ✅ |
 | Backend | `CACHE_PREFIX`, `REDIS_PREFIX` | Tiền tố khóa Redis `khdb:v1:` |
 | Backend | `KHDB_DEV_TOKENS` | Bật `POST /auth/token` (chỉ khi `APP_ENV` khác production) |
+| Backend | `KHDB_API_RATE_PER_MINUTE` (mặc định 600) | Giới hạn chung mọi API, mỗi phút theo người dùng hoặc IP (`config/khdb.php` `api_rate_per_minute`, limiter `api` ở `AppServiceProvider`). Thêm khi sửa BUG-R1-12 ✅ |
+| Backend | `KHDB_FEEDBACK_PER_HOUR` (mặc định 5) | Số phản hồi tối đa mỗi giờ mỗi IP (F1.8, limiter `feedback`, `config/khdb.php` `feedback_per_hour`). Chỉ nâng tạm khi chạy E2E lặp trên Dev (`INfra/tests/a2/docker-compose.e2e.yml`) ✅ (vòng 2) |
 | Backend | `SEED_ADMIN_PASSWORD`, `SEED_RESEARCHER_PASSWORD`, `SEED_VIEWER_PASSWORD` | Mật khẩu tài khoản thử của `DevAccountSeeder` (chỉ dev) |
 | Backend | `FRONTEND_URL`, `L5_SWAGGER_CONST_HOST`, `L5_SWAGGER_GENERATE_ALWAYS` | Origin giao diện; máy chủ hiển thị trong Swagger |
 | INfra | `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `BATCH_WORKERS` (✅) | Dịch vụ compose; compose truyền DB_*, REDIS_*, AWS_* vào Backend, ghi đè `.env` của Backend |
@@ -385,6 +395,7 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅
 | INfra (Prod, `.env.prod`) | `HTTP_PORT`, `PUBLIC_HOST`, `PUBLIC_SCHEME`, `SESSION_SECURE_COOKIE` | Cổng Nginx; tên miền/scheme sinh `APP_URL`, `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS` ✅ |
 | INfra (Prod) | `APP_KEY` | Khóa mã hóa Laravel, `make prod-init` sinh ✅ |
 | INfra (Prod) | `KHDB_DATA_DIR`, `BACKUP_DIR`, `BACKUP_KEEP_DAYS` | Thư mục dữ liệu MySQL/Redis/MinIO, thư mục và số ngày giữ bản sao lưu ✅ |
+| INfra (Prod) | `MINIO_APP_USER`, `MINIO_APP_PASSWORD` | Tài khoản MinIO riêng của ứng dụng, `minio/init.sh` tạo với chính sách `khdb-app` chỉ trên bucket `MINIO_BUCKET`; compose Prod truyền vào `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` thay cho root (BUG-R2-10) ✅ |
 | INfra (Prod) | `REDIS_MAXMEMORY`, `MINIO_CONSOLE_PORT` | Giới hạn bộ nhớ Redis (N5); cổng console MinIO trên 127.0.0.1 ✅ |
 
 ## 15. Logging
@@ -393,11 +404,24 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅
 
 ## 16. Error handling
 
+✅ (BUG-R1-13): Redis mất kết nối không làm sập trang công khai. `app/Support/SafeCache.php` (`remember`, `get`) gặp lỗi kho cache thì tính thẳng từ MySQL, còn lỗi trong hàm tính vẫn ném ra; dùng ở `GridService`, `PublicController`, `ComparisonController`, `PublishService::cacheVersion`, `DatasetVersion` (tháng). Middleware `ThrottleApiFailOpen` bỏ qua giới hạn tần suất khi kho đếm mất kết nối, lỗi khác vẫn ném ra. Đẩy job lỗi (hàng đợi không sẵn sàng) thì `POST /runs` xóa lần chạy vừa tạo, `POST /batches` đánh dấu lô `failed`, cả hai trả 503 (BUG-R1-09, R1-10). Chuyển NetCDF quá 100 giây trả lỗi 422 có hướng dẫn, không trả 500 (BUG-R1-19).
+
+✅ (vòng 2): `bootstrap/app.php` trả 503 "Hệ thống tạm thời không sẵn sàng" cho `RedisException` trên `/api/*` (BUG-R2-19) và giữ header `Retry-After`, `X-RateLimit-*` trong phản hồi 429 (BUG-R2-16). `SafeCache` chỉ coi lỗi Redis/kết nối kho cache là mất kho, lỗi MySQL ném ra, không tính lại hai lần (BUG-R2-21). `GET /health` dùng limiter riêng `health` (60/phút/IP, không qua limiter `api` và phiên) và kiểm MinIO chỉ đọc, không ghi tệp (BUG-R2-11). Tạo lần chạy, lô, mạng lưới: ghi rồi kiểm lại, bản ghi tạo sau tự rút lui khi có bản trùng tạo trước (BUG-R2-15).
+
 🔲 Exception handler chung trả JSON; lỗi job → `clustering_runs.status = failed` + log + thông báo F1.10 với lô. Gọi Python có thời gian chờ; quá hạn → `failed`. Job có `tries`/`backoff` cho lỗi tạm (mất kết nối DB/Redis), không thử lại lỗi dữ liệu.
 
 ## 17. Security
 
-✅ Đợt 1, Đ10 (tải báo cáo qua API kiểm chủ sở hữu), Đ11 (ảnh phản hồi kiểm MIME và đuôi, ≤ 5 MB, tối đa 3; `POST /feedbacks` chặn 5 lần/giờ/IP bằng rate limiter `feedback`) (🔲 CSP toàn trang, prod). Theo 10.3: bcrypt, khóa tạm 15 phút sau 5 lần sai; Policy cho mọi endpoint; CSRF Sanctum; upload kiểm MIME, dung lượng (CSV ≤ 50 MB, ảnh ≤ 5 MB), tên ngẫu nhiên, lưu MinIO không thực thi; tải tệp qua API sau khi kiểm quyền (không phát link có chữ ký); secret chỉ trong `.env` (gitignore); header HSTS, `X-Content-Type-Options`, `Referrer-Policy`, CSP ở Nginx; giới hạn tần suất `POST /feedbacks`, `/auth/login`. Prod chỉ mở 80/443; MySQL, Redis, MinIO chỉ trong mạng nội bộ.
+✅ Đợt 1, Đ10 (tải báo cáo qua API kiểm chủ sở hữu), Đ11 (ảnh phản hồi kiểm MIME và đuôi, ≤ 5 MB, tối đa 3; `POST /feedbacks` chặn 5 lần/giờ/IP bằng rate limiter `feedback`) (🔲 CSP toàn trang, prod). Theo 10.3: bcrypt, khóa tạm 15 phút sau 5 lần sai; Policy cho mọi endpoint; CSRF Sanctum; upload kiểm MIME, dung lượng (CSV ≤ 50 MB, ảnh ≤ 5 MB), tên ngẫu nhiên, lưu MinIO không thực thi; tải tệp qua API sau khi kiểm quyền (không phát link có chữ ký); secret chỉ trong `.env` (gitignore); header `X-Content-Type-Options`, `Referrer-Policy` ở Nginx (✅ vòng 2: `Content-Security-Policy` cùng nguồn + máy chủ ô nền, `Permissions-Policy` trong `nginx/prod/security-headers.conf` (BUG-R2-07); ⚠️ HSTS và cookie `Secure` **chưa có**, Prod mới chạy HTTP, chờ TLS trên VPS: BUG-R2-01); giới hạn tần suất `POST /feedbacks`, `/auth/login`. Prod chỉ mở 80/443; MySQL, Redis, MinIO chỉ trong mạng nội bộ.
+
+✅ (sửa lỗi kiểm thử vòng 3, 2026-12-23): CORS chỉ nhận origin của chính hệ thống (`FRONTEND_URL`, `APP_URL`) thay cho `*` mặc định (`config/cors.php`, BUG-R3-19); Prod không đăng ký route Swagger `api/documentation`, `docs` (`config/l5-swagger.php` khi `APP_ENV=production`, BUG-R3-18), Dev giữ Swagger.
+
+✅ (sửa lỗi kiểm thử vòng 1):
+- Nhóm `api` thêm `ThrottleApiFailOpen:api`, 600 lần/phút theo người dùng hoặc IP (BUG-R1-12). `/health` không bị giới hạn.
+- `/health`, `/public/regions/*` và `/public/.../comparison` bỏ `EnsureFrontendRequestsAreStateful`, nên không mở phiên (`routes/api.php`).
+- `EnsureUserIsActive` chạy trước `Authorize` (`bootstrap/app.php`), nên chưa đăng nhập thì nhận 401 thay vì 403 (BUG-R1-15). Tài khoản có cờ bắt đổi mật khẩu nhận 403 `code=must_change_password` ở mọi route, trừ `auth/me`, `auth/logout`, `auth/change-password` (BUG-R1-03).
+- Đăng nhập bằng email không có tài khoản vẫn kiểm một mã băm giả, đếm lần sai và khóa như email có thật, để không dò được email (BUG-R1-14).
+- `composer.lock`: guzzle 8.8.1, psr7 3.7.0, symfony 7.4.27; `composer audit` sạch (BUG-R1-01).
 
 ## 18. Performance
 
@@ -414,7 +438,7 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅
 | `khdb:v1:dataset:version:{id}:row_count`, `:months` | Số dòng, danh sách tháng ✅ | 1 giờ / 1 ngày |
 | `khdb:v1:network:{id}:build` | Trạng thái + thống kê dựng mạng ✅ | Không hết hạn |
 | `khdb:v1:user:{id}:must_change_password` | Cờ bắt đổi mật khẩu (G2) ✅ | Không hết hạn |
-| `khdb:v1:upload:{region}:{sha256}` | Phiên tải lên chờ xác nhận ✅ | 1 giờ |
+| ~~`khdb:v1:upload:{region}:{sha256}`~~ → `khdb:v1:upload:{region}:{upload_id}` | Phiên xem trước chờ xác nhận nhập (`CsvImporter::rememberUpload`); `khdb:prune-raw` không xóa tệp gốc còn phiên ✅ | 1 ngày |
 | ~~`khdb:v1:batch:{id}:progress`~~ (bỏ, 2026-12-11) → `khdb:v1:batch:{id}:meta`, `:done`, `:failed` | Thông tin lô (G9), bộ đếm tiến độ ✅ | Không hết hạn |
 | `khdb:v1:public:comparison:region:{id}:v{ver}:{from}:{to}` | Bảng + chuỗi so sánh trên bản công bố ✅ | 10 phút (khóa cũ hết dùng khi tăng `ver`) |
 | `khdb:v1:kdist:version:{id}:{month}:{method}:k{k}:{w_t}:{w_s}:{w_x}:net{id}` | Đồ thị k-distance + ε gợi ý (F4.2) ✅ | 24 giờ |
@@ -422,7 +446,14 @@ Chỉ ghi tên biến và mục đích, không ghi giá trị. ✅
 | `khdb:v1:feedback:{id}:meta` | Phản hồi F1.8, F1.9: trang, email, trình duyệt, ghi chú xử lý, cờ Đưa vào roadmap, lúc xử lý (G13) ✅ | Không hết hạn |
 | `khdb:v1:report:{id}`, `khdb:v1:reports:user:{id}`, `khdb:v1:report:seq` | Báo cáo F5.5: tên, định dạng, nội dung, lô, trạng thái, đường dẫn MinIO, kích thước; danh sách theo người; bộ đếm id (G11) ✅ | Không hết hạn |
 | `khdb:v1:run:{id}:meta` | `algo_version`, bộ nhớ đỉnh, thời gian ghi nhãn/Python, lỗi (G1, G5) ✅ | Không hết hạn |
-| `khdb:v1:rate_limit:login:{sha1(email)}` | Đếm đăng nhập sai ✅ | 15 phút |
+| `khdb:v1:rate_limit:login:{sha1(email)}` | Đếm đăng nhập sai, cho mọi email kể cả email không có tài khoản (BUG-R1-14) ✅ | 15 phút |
+| `khdb:v1:login_lock:{sha1(email)}` | Khóa 15 phút cho email không có tài khoản, để phản hồi giống hệt email có thật (BUG-R1-14, `LoginService`) ✅ | 15 phút |
+| `khdb:v1:user:{id}:sessions_revoked_at` | Thời điểm (ms) thu hồi mọi phiên khi khóa hoặc xóa tài khoản; `EnsureUserIsActive` so với `auth_at` lưu trong phiên lúc đăng nhập, phiên cũ hơn bị đăng xuất 401 (BUG-R2-03, R2-12) ✅ | Không hết hạn |
+| `khdb:v1:batch:{id}:notified` | Chặn gửi thông báo lô xong 2 lần (`FinalizeBatchJob`, BUG-R1-17) ✅ | 30 ngày |
+| `khdb:v1:copernicus:download:lock:{region}` | Khóa ngắn khi tạo lần tải Copernicus (G14) ✅ | 10 giây |
+| `khdb:v1:run:create:{md5 tham số}` | Khóa khi tạo lần chạy: request trùng tham số xếp hàng, request sau dùng lại lần chạy của request trước; chờ quá 5 giây → 409 (`RunController::createOrReuse`, BUG-R3-01) ✅ | 15 giây |
+| `khdb:v1:batch:create:user:{id}` | Khóa khi tạo lô của một người dùng (mỗi người một lô đang chạy; `BatchController::createBatch`, BUG-R2-15) ✅ | 30 giây |
+| `khdb:v1:network:create:{region}:{connectivity}:{h}` | Khóa khi dựng mạng lưới cùng tham số; trạng thái `building` ghi trước khi nhả khóa (`NetworkController::createOrReuse`, BUG-R3-02) ✅ | 15 giây |
 | `khdb:v1:queue:wait:{hàng}` (db0, kết nối hàng đợi) | 200 lần lấy job gần nhất `{w: giây chờ, t: lúc bắt đầu}` (N6) ✅ | Không hết hạn, LTRIM 200 |
 
 ✅ Prod (Đ13): N3 brotli/gzip (JS chính 252 KB → 68 KB; JSON lưới 30 KB → 6 KB), cache `/assets/` 1 năm `immutable`, `index.html` no-cache; N4 opcache `validate_timestamps=0`, `config:cache`/`route:cache`/`event:cache` khi khởi động, PHP-FPM 12 tiến trình; N5 Redis `maxmemory` 512 MB mặc định + `volatile-lru` (mọi khóa dữ liệu G dùng `Cache::forever`, chỉ cache có TTL bị xóa). Đo 2026-12-15 (400 yêu cầu, 10 đồng thời): p95 `/public/regions/36/grid` 45 → 26 ms, `/values` 37 → 21 ms, `/public/regions` 61 → 18 ms (Dev → Prod chạy thử; chi tiết ở [triển khai và sao lưu §7](../04-van-hanh/trien-khai-va-sao-luu.md)).
@@ -446,6 +477,8 @@ flowchart TB
     p3 -. "make prod-backup (cron)" .-> p4[("✅ BACKUP_DIR<br/>mysql.sql.gz · redis.rdb · minio/")]
   end
 ```
+
+✅ (vòng 2): image MinIO và mc ghim theo digest trong cả hai tệp compose (BUG-R2-09); `scripts/backup.sh` chạy với `umask 077`, thư mục sao lưu 700, tệp chỉ chủ sở hữu đọc (BUG-R2-08, mã hóa bản sao lưu chưa làm); ứng dụng Prod dùng tài khoản MinIO `khdb-app` thay root (BUG-R2-10).
 
 ✅ dev: `INfra/docker-compose.yml` + `make dev` (dựng, migrate, seed, kiểm /health); Backend gắn mã nguồn vào container, `../data` gắn chỉ đọc ở `/data`. ✅ Prod: `INfra/docker-compose.prod.yml` (dự án `khdb-prod`): `nginx` (image dựng giao diện từ repo Frontend qua `additional_contexts`), `app`, `worker`, `worker-batch`, `scheduler` (image Backend stage `prod`, mã đóng gói, không `.env`), `mysql`, `redis`, `minio` (không mở cổng; console MinIO chỉ 127.0.0.1); dữ liệu ở `KHDB_DATA_DIR`. `Makefile` luôn kèm `-f docker-compose.prod.yml --env-file .env.prod` (`make prod-init`, `prod-up` gồm migrate, `prod-admin`, `prod-backup`, `prod-restore`). Sao lưu hằng ngày bằng cron gọi `make prod-backup`: MySQL `mysqldump --single-transaction`, Redis RDB (khôi phục: nạp RDB khi tắt AOF rồi bật AOF), MinIO `mc mirror`; đã thử khôi phục bản Dev vào Prod, số dòng và checksum khớp ([vận hành](../04-van-hanh/trien-khai-va-sao-luu.md)). Đã chạy thử trên máy dev cổng 8090. 🔲 🔑 VPS, tên miền, TLS. Gắn tag `vX.Y.Z-rc.N` rồi `vX.Y.Z` đồng thời cho Backend và Frontend (deploy-workflow.md).
 
@@ -487,7 +520,7 @@ Do **giữ đúng ERD** (chốt 2026-12-04), một số yêu cầu nghiệp vụ
 | G8 | F4.8 một bản công bố | Không có ràng buộc CSDL | Chỉ kiểm ở tầng ứng dụng (transaction + khóa dòng `regions`) | ✅ `PublishService` |
 | R1 | l5-swagger với Laravel 13 | ~~Chưa kiểm tra~~ | l5-swagger 12.0.1 chạy với Laravel 13.45 (đóng 2026-12-05) | ✅ |
 | R2 | Vai trò `viewer` có tài khoản | Lệch bản chốt §8 (2 vai trò) | Theo yêu cầu Đợt 1; `viewer` không có quyền nội bộ | ⚠️ chờ xác nhận với giảng viên |
-| R3 | API công khai Đợt 1 dựa trên phiên bản đang dùng, chưa dựa trên bản công bố | F4.8 ở Đ8 | `/public/regions` chỉ trả vùng có bản công bố (`Region::publishedRuns`); lưới, giá trị T/S vẫn theo phiên bản đang dùng | ✅ (2026-12-12) |
+| R3 | API công khai Đợt 1 dựa trên phiên bản đang dùng, chưa dựa trên bản công bố | F4.8 ở Đ8 | `/public/regions` chỉ trả vùng có bản công bố (`Region::publishedRuns`); lưới, giá trị T/S vẫn theo phiên bản đang dùng. 2026-12-21 (N-05): lưới, tháng, giá trị, chi tiết ô công khai cũng chỉ mở cho vùng đã công bố (BUG-R2-26) | ✅ (2026-12-12) |
 
 ## 26. Đề xuất cải tiến
 
@@ -541,3 +574,16 @@ Cổng lệch mặc định để không trùng MySQL, Redis, MinIO cài bằng 
 - 2026-12-16 · quyết định: số mảnh F5.1 đo trên lưới kề 8 hướng theo quy tắc cạnh chéo F3.2, thay kề 4 hướng (quyết định 2026-12-11) · lý do: bạn chọn; 4 hướng đếm cụm nối qua góc thành nhiều mảnh, nghiệp vụ F5.1 định nghĩa số mảnh trên mạng lưới · ✅
 - 2026-12-16 · Backend `7066416` · `python/metrics.py` `fragments` kề 8 hướng; lệnh `khdb:recompute-metrics` (`app/Console/Commands/RecomputeMetrics.php`); Dev đã tính lại 452 lần chạy (444 đổi), cache công khai 2 vùng làm mới · mục: §3, §9
 - 2026-12-16 · Backend `1da5aaf`, Frontend `435c1fa`, INfra `97e9cc4` · F2.2 tải trực tiếp: image thêm Copernicus Marine Toolbox (venv `/opt/copernicus`), `python/download_copernicus.py`, `DownloadCopernicusJob` (hàng maintenance), `CopernicusDownloader`, API `/regions/{id}/downloads`, cạnh Python → Copernicus ở §4, biến tài khoản trong compose Prod; trạng thái lần tải ở cache (G14) · mục: §1, §2, §3, §4, §5, §10, §11.4, §13, §14, §25
+- 2026-12-18 · Backend `c67ab88`, Frontend `20624ae` · N9: `ImportDatasetJob` tự tạo mạng lưới mặc định (8 hướng, h=1) và xếp `BuildNetworkJob` sau lần nhập đầu của vùng; báo cáo nhập thêm `auto_network_id` (Redis, không thêm cột) · mục: §11.4
+- 2026-12-19 · Backend `06e3796`, Frontend `ca78fa7` · N10 xóa mềm tài khoản: cột `users.deleted_at`, `DELETE /users/{id}`, `POST /users/{id}/restore`, lọc `status=deleted`; `belongsTo(User)` dùng `withTrashed()` · mục: §7, §9, §10
+- 2026-12-21 · Backend `3b2bd6a`, Frontend `1fe14c8` · N11 xóa mềm vùng: cột `regions.deleted_at`, `DELETE /regions/{id}`, `POST /regions/{id}/restore`, `GET /regions?status=deleted`; danh sách lần chạy, lô bỏ vùng đã xóa · mục: §9, §10
+- 2026-12-21 · Backend `41e7f6e`, Frontend `93ef302` · N12 xóa cứng: `DELETE /batches/{id}`, `/networks/{id}`, `/feedbacks/{id}`, `/reports/{id}`, `/notifications/{id}`, `/notifications` (đã đọc); nhật ký `batch.delete`, `network.delete`, `feedback.delete`, `report.delete` · mục: §10
+- 2026-12-21 · Frontend `82eb8ea` · N13 vẽ khung vùng trên bản đồ (F2.1): `src/features/map/BBoxPreview.tsx` thêm chế độ vẽ, 4 góc kéo được; mặt nạ đất liền Natural Earth 1:10m (public domain) cắt cửa sổ Biển Đông `src/features/map/data/land-bien-dong.json`, tạo bằng `scripts/build-land-mask.py`, chặn khung dưới 50% biển (chỉ kiểm ở giao diện, máy chủ không đổi) · mục: §3
+- 2026-12-23 · Frontend `016abc9` · nền bản đồ OSM → Esri World Ocean Base (không chữ) + lớp nhãn tiếng Việt `vn-labels.ts`: Quần đảo Hoàng Sa, Trường Sa (Việt Nam) · mục: §4, §13
+- 2026-12-23 · Backend `1b50180`, `f7625cf` · Frontend `f8ab896`, `5bf0e6b` · INfra `b9011c5` · commit và push các sửa lỗi kiểm thử 7 tầng vòng 1-3 (người dùng đồng ý 23/12; các mục trước ghi ✅ local nay là ✅) · mục: §10, §14-§18, §20
+- 2026-12-23 · local (chưa commit, phần kiểm thử 7 tầng) · BUG-R3-18 tắt route Swagger ở Prod, BUG-R3-19 CORS chỉ origin của hệ thống (`config/cors.php` mới) · mục: §17
+- 2026-12-23 · Frontend `b903f02` · N14: nền → Esri World Imagery (cùng máy chủ, CSP không đổi); chế độ sáng/tối theo giờ máy + nút chọn (`useDayNight.ts`, localStorage `khdb:v1:map_theme`); biên giới Natural Earth đóng gói tĩnh (`borders.ts`); viền cụm (`zones.ts`); các lớp trang trí của `GridMap` vẽ trong pane `pointer-events: none` · mục: §3, §4, §13
+- 2026-12-20 · local (chưa commit, phần kiểm thử 7 tầng) · sửa lỗi vòng 1: middleware `ThrottleApiFailOpen` (600/phút, biến `KHDB_API_RATE_PER_MINUTE`), `SafeCache` khi Redis mất kết nối, route công khai không mở phiên, `EnsureUserIsActive` trước `Authorize` và chặn `must_change_password`, khóa giả `login_lock:*`, `batch:{id}:notified`, lịch `khdb:prune-raw` hằng tuần, khóa upload theo `upload_id` (1 ngày), job/hàng đợi lỗi trả 503 · mục: §14, §16, §17, §18
+- 2026-12-21 · local (chưa commit, phần kiểm thử 7 tầng) · sửa lỗi vòng 2: CSP + Permissions-Policy Nginx Prod, tài khoản MinIO riêng cho ứng dụng (`MINIO_APP_USER`, `MINIO_APP_PASSWORD`), ghim digest image MinIO/mc, quyền bản sao lưu, limiter `health` và /health chỉ đọc, khóa `user:{id}:sessions_revoked_at` + `auth_at` trong phiên, 503 cho lỗi Redis, 429 giữ header, `KHDB_FEEDBACK_PER_HOUR`, preconnect máy chủ ô nền trong `index.html` · mục: §14, §16, §17, §18, §20
+- 2026-12-21 · local (chưa commit, phần kiểm thử 7 tầng) · sửa lỗi vòng 3: 3 khóa Redis chống gửi trùng song song (`run:create`, `batch:create:user`, `network:create`), xóa mạng lưới có điều kiện trong một câu SQL, `comparison` công khai 404 với vùng chưa công bố, API thiếu `Accept` trả 401 (`redirectGuestsTo`), vùng xóa mềm chặn tạo việc mới · mục: §10, §18
+- 2026-12-21 · local (chưa commit, phần kiểm thử 7 tầng) · BUG-R2-26 (N-05 người dùng chốt: dữ liệu gốc vùng chưa công bố không công khai): API công khai lưới/tháng/giá trị/ô trả 404 khi vùng chưa công bố; nhóm route khu làm việc `GET /regions/{id}/grid|months|values|cells/{cellId}` (`can:datasets.read`); `useDataSource()` ở Frontend · mục: §10, R3

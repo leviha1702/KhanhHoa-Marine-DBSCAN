@@ -16,6 +16,9 @@ Index gốc của `docs/`. Chỉ liệt kê các nhóm đang có tài liệu; nh
   - [Phân tích chức năng: Hệ thống phân cụm vùng biển bằng DBSCAN cải tiến – thử nghiệm tại Khánh Hòa](03-san-pham/nghiep-vu-phan-cum-bien-khanh-hoa.md) (`docs/03-san-pham/nghiep-vu-phan-cum-bien-khanh-hoa.md`) - Tài liệu nghiệp vụ: mở đầu (mục tiêu, phạm vi, ứng dụng), 5 tác nhân, 43 chức năng (F1-F6), quy trình, phân quyền, DFD và yêu cầu phi chức năng.
 - [04 - Vận hành](04-van-hanh/README.md) (`docs/04-van-hanh/`) - Triển khai, sao lưu, khôi phục, theo dõi.
   - [Triển khai và sao lưu](04-van-hanh/trien-khai-va-sao-luu.md) (`docs/04-van-hanh/trien-khai-va-sao-luu.md`) - Bản Prod bằng docker compose, quản trị viên đầu tiên, sao lưu hằng ngày, khôi phục, theo dõi hàng đợi.
+  - [Kịch bản demo](04-van-hanh/kich-ban-demo.md) (`docs/04-van-hanh/kich-ban-demo.md`) - Demo 15 phút trên Prod: chuẩn bị, số liệu, từng bước cho 3 vai, hỏi đáp, sự cố.
 - [06 - Design](06-design/README.md) (`docs/06-design/`) - Design token, thành phần giao diện, sơ đồ.
   - [DESIGN.md](06-design/DESIGN.md) (`docs/06-design/DESIGN.md`) - Bộ design token đo từ Copernicus Marine Service, màu chính riêng `#0E7490`.
   - [Design preview](06-design/design-preview.html) (`docs/06-design/design-preview.html`) - Trang HTML xem nhanh các token và thành phần.
+- [99 - Ghi chú](99-ghi-chu/README.md) (`docs/99-ghi-chu/`) - Ghi chú nhanh, theo dõi tiến độ.
+  - [Tiến độ dự án](99-ghi-chu/tien-do-project.md) (`docs/99-ghi-chu/tien-do-project.md`) - Trạng thái 20 bước của quy trình.

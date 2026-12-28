@@ -1,6 +1,6 @@
 # Roadmap
 
-> Cập nhật: 2026-12-28 · Phiên bản mới nhất: chưa gắn tag ([rà soát backend](#xong-ra-soat-be): xóa lần chạy thuộc lô, bộ đếm đăng nhập, lô dùng lại lần chạy đang chạy, bộ đếm Redis của lô: Backend `96f6a5b`, `0674ec9`, `49c172e`, `80804d4`; F2.5 dòng chảy trung bình thay ô Tháng lặp: Frontend `0a89735`; N16 mã chức năng chỉ cho quản trị viên: Frontend `77795eb`; N15 chú giải cụm gọn, bản đồ gọn trên điện thoại, nút sáng/tối và phóng to: Frontend `69448f6`, `7066c5d`; sửa lỗi kiểm thử 7 tầng vòng 1-3: Backend `1b50180`, Frontend `f8ab896`, INfra `b9011c5`; N14 bản đồ sáng/tối, nền vệ tinh, biên giới: Frontend `b903f02`; N13 vẽ khung vùng trên bản đồ: Frontend `82eb8ea`; N12 nút xóa cho lô, mạng lưới, phản hồi, báo cáo, thông báo: Backend `41e7f6e`, Frontend `93ef302`; N11 xóa mềm vùng: Backend `3b2bd6a`, Frontend `1fe14c8`; N10 xóa mềm tài khoản: Backend `06e3796`, Frontend `ca78fa7`; F1.4 form thêm tài khoản: Frontend `d49c9d0`; N9 tự dựng mạng lưới: Backend `c67ab88`, Frontend `20624ae`; bản đồ nền màu, ô trong suốt: Frontend `2fa3798`; F2.2 tải trực tiếp: Backend `1da5aaf`, Frontend `435c1fa`, INfra `97e9cc4`; N8 đã push: Backend `3313000`, Frontend `6684275`; Đ13 phần code: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
+> Cập nhật: 2026-12-28 · Phiên bản mới nhất: chưa gắn tag (N17 bảo vệ quản trị viên: Backend `95d60d7`, Frontend `9c61ef0`; [rà soát backend](#xong-ra-soat-be): xóa lần chạy thuộc lô, bộ đếm đăng nhập, lô dùng lại lần chạy đang chạy, bộ đếm Redis của lô, lô mồ côi khi xóa phiên bản, cache công khai và danh sách báo cáo khi chạy song song: Backend `96f6a5b`, `0674ec9`, `49c172e`, `80804d4`, `483440e`; F2.5 dòng chảy trung bình thay ô Tháng lặp: Frontend `0a89735`; N16 mã chức năng chỉ cho quản trị viên: Frontend `77795eb`; N15 chú giải cụm gọn, bản đồ gọn trên điện thoại, nút sáng/tối và phóng to: Frontend `69448f6`, `7066c5d`; sửa lỗi kiểm thử 7 tầng vòng 1-3: Backend `1b50180`, Frontend `f8ab896`, INfra `b9011c5`; N14 bản đồ sáng/tối, nền vệ tinh, biên giới: Frontend `b903f02`; N13 vẽ khung vùng trên bản đồ: Frontend `82eb8ea`; N12 nút xóa cho lô, mạng lưới, phản hồi, báo cáo, thông báo: Backend `41e7f6e`, Frontend `93ef302`; N11 xóa mềm vùng: Backend `3b2bd6a`, Frontend `1fe14c8`; N10 xóa mềm tài khoản: Backend `06e3796`, Frontend `ca78fa7`; F1.4 form thêm tài khoản: Frontend `d49c9d0`; N9 tự dựng mạng lưới: Backend `c67ab88`, Frontend `20624ae`; bản đồ nền màu, ô trong suốt: Frontend `2fa3798`; F2.2 tải trực tiếp: Backend `1da5aaf`, Frontend `435c1fa`, INfra `97e9cc4`; N8 đã push: Backend `3313000`, Frontend `6684275`; Đ13 phần code: Backend `5e578b1`, Frontend `dbce561`, INfra `8e4e15d`; F2.2 nhập .nc: Backend `98a1706`, Frontend `f9b7fd5`; Đ11: Backend `11ab7e0`, Frontend `c7ee691`; INfra `5d1314e`) · Trạng thái: ✅ Đã chốt (2026-12-04)
 >
 > **Kiểm thử 7 tầng vòng 1 (2026-12-18, Bước 12):** không đạt - 24 lỗi BUG-R1-xx (2 Cao) ở mục 2.1; KT-BM-02/03, KT-TH-05/06/08, KT-E2E-01 hết với bản sửa chưa commit ([báo cáo](../02-ky-thuat/2026-12-18-kiem-thu-7-tang-vong-1.md)).
 >
@@ -68,6 +68,7 @@
 | N14 | 1/1 ✅ [xong](#xong-n14) | - |
 | N15 | 1/1 ✅ [xong](#xong-n15) | - |
 | N16 | 1/1 ✅ [xong](#xong-n16) | - |
+| N17 | 1/1 ✅ [xong](#xong-n17) | - |
 
 ## 2. Việc cần làm
 
@@ -106,6 +107,7 @@
 | <a id="n14"></a>N14 | Bản đồ đẹp hơn (yêu cầu 2026-12-23): tự sáng ban ngày, tự tối ban đêm theo giờ máy; nút Tự động/Sáng/Tối; nền đất liền đẹp hơn; hiện rõ biên giới các nước; sửa lỗi nhấp một ô rồi không chọn được ô khác | Toàn hệ thống | ngoài đợt | ✅ [xong](#xong-n14) |
 | <a id="n15"></a>N15 | Chú giải cụm gọn và bản đồ gọn trên điện thoại (yêu cầu 2026-12-28): chú giải thu gọn được, kèm số ô mỗi cụm, bấm một cụm để làm nổi trên bản đồ; điện thoại: tiêu đề nhỏ, mùa gió một hàng, nút sáng/tối nhỏ | CK | ngoài đợt | ✅ [xong](#xong-n15) |
 | <a id="n16"></a>N16 | Mã chức năng (Fx.y, Nx) cạnh tiêu đề trang và tiêu đề mục chỉ hiện cho quản trị viên (yêu cầu 2026-12-28); người xem, nhà nghiên cứu thấy tiêu đề gọn | Toàn hệ thống | ngoài đợt | ✅ [xong](#xong-n16) |
+| <a id="n17"></a>N17 | F1.5 bảo vệ quản trị viên (yêu cầu 2026-12-28, cách 1): trên web hạ quyền người xem ↔ nhà nghiên cứu tự do; không hạ quyền, khóa, xóa quản trị viên khác; nâng lên quản trị viên phải xác nhận lần hai; hạ quyền quản trị viên chỉ bằng lệnh máy chủ `khdb:set-role` (ghi nhật ký) | QT | ngoài đợt | ✅ [xong](#xong-n17) |
 
 ### 2.3 Cần credential 🔑
 
@@ -249,17 +251,20 @@ Nếu trễ: giữ đủ Must (Đ0-Đ8, Đ12, Đ13), cắt Đ11 trước rồi �
 
 ## 4. Cách thêm tính năng
 
-Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N17**). Cần tài khoản/hạ tầng ngoài → 2.3.
+Tính năng mới ngoài 43 chức năng gốc → mục 2.2, mã N tiếp theo (**hiện tại: N18**). Cần tài khoản/hạ tầng ngoài → 2.3.
 
 ## 5. Đã xong
 
 <a id="xong-ra-soat-be"></a>
-### Rà soát backend - lỗi đã sửa (2026-12-28, Backend `96f6a5b`, `0674ec9`, `49c172e`, `80804d4`)
+### Rà soát backend - lỗi đã sửa (2026-12-28, Backend `96f6a5b`, `0674ec9`, `49c172e`, `80804d4`, `483440e`)
 
 - M4 · F4.7 · Xóa lẻ lần chạy thuộc lô hoặc được lô khác dùng lại (`reused_run_ids`) làm bảng so sánh của lô mất tháng → `DELETE /runs/{id}` trả 409, xóa cả lô ở trang Lô chạy (test đỏ trước, xanh sau)
 - M1 · F1.1 · Bộ đếm đăng nhập sai không nguyên tử: 20 request song song trên dev được kiểm 10 mật khẩu → tăng nguyên tử trước khi kiểm, giữ bộ đếm khi khóa, quản trị viên mở khóa tạm thì xóa bộ đếm; đo lại đúng 5 lượt
 - M4 · F4.6 · Lô chỉ dùng lại lần chạy đã xong nên tính trùng lần chạy cùng tham số đang chạy → dùng lại cả lần chạy đang chờ/đang chạy; job chốt lô chờ chúng xong (tối đa 1 giờ) rồi mới tính ARI, số lần chạy xong; hủy lô không xóa lần chạy lô khác đang dùng lại; chạy thật trên hàng đợi dev (3 kịch bản: dùng lại một phần, chờ, hủy lô): không lần chạy trùng, không lỗi ([kiến trúc §11.2](../02-ky-thuat/architecture.md#112-chạy-hàng-loạt-f46-))
 - M4 · F4.6 · Bộ đếm Redis của lô (Backend `80804d4`): Redis mất khóa của lô thì lần chạy đã ghi nhãn kẹt "running" mãi (job chốt chọn theo cờ `labels_ready` ở Redis), tiến độ báo thiếu, số lỗi lô đã xong về 0 → chọn theo `cluster_labels`, lô đã chốt đọc CSDL và xóa bộ đếm, lô đang chạy mất khóa thì đếm từ CSDL; hai lần giao job chồng nhau chỉ đếm một lần (test đỏ trước, xanh sau)
+- M2 · F2.6 · Xóa phiên bản dữ liệu chỉ xóa lần chạy, để lại lô rỗng vẫn hiện "xong" và trỏ tới phiên bản đã xóa → xóa cả lô của phiên bản, chặn 409 khi lô chưa chốt, câu xác nhận báo số lô (Backend `483440e`, test đỏ trước, xanh sau)
+- M4 · F4.8 · Số phiên bản cache công khai tăng kiểu đọc rồi ghi: 10 tiến trình × 30 lần trên Redis dev chỉ tăng 113/300, bản đồ công khai có thể giữ kết quả cũ 24 giờ → `Cache::increment`, đo lại đủ 300/300 (Backend `483440e`)
+- M5 · F5.5 · Danh sách báo cáo của người dùng ghi kiểu đọc rồi ghi: 10 tiến trình × 20 báo cáo trên Redis dev chỉ còn 140/200 mục → ghi trong khóa, đo lại đủ 200/200 (Backend `483440e`)
 
 <a id="xong-kt"></a>
 ### Kiểm thử 7 tầng - lỗi đã sửa (vòng 1-3, commit 2026-12-23: Backend `1b50180` + test `f7625cf`, Frontend `f8ab896` + test `5bf0e6b`, INfra `b9011c5`)
@@ -456,6 +461,8 @@ Kiểm chứng: PHPUnit 54/54, Playwright theo vai trò khách/admin/researcher/
 - N2 Giao diện thích ứng điện thoại, máy tính bảng (Frontend `3c49de8`); đo bằng Playwright 10 cỡ màn hình × 11 trang × 4 vai trò
 <a id="xong-n16"></a>
 - N16 mã chức năng chỉ cho quản trị viên (2026-12-28, Frontend `77795eb`): thành phần `FnCode` dùng cho `PageHeader` (17 trang) và tiêu đề mục (F2.2, F2.6, F3.3, F4.2, F6.9, N8); vai trò khác không thấy. Cách tiêu đề bằng dấu cách thật để trình đọc màn hình không đọc dính "phápF5.2". Kiểm: test đơn vị `fn-code` 4 ca (đã thử làm hỏng điều kiện: 2 ca đỏ), Vitest 100/100; Playwright trên Dev với khách, nhà nghiên cứu (5 trang) không thấy mã, quản trị viên thấy; E2E 67/70 (2 ca phản hồi vướng giới hạn 5 phản hồi/giờ do chạy nhiều lần trong ngày, 1 ca thông báo lô chập chờn khi chạy cả bộ, chạy riêng xanh 2/2). Đã đồng bộ Prod 8090 (2026-12-28, chỉ dựng lại nginx vì Backend đang có thay đổi chưa commit của phiên khác; sao lưu `backups/2026-12-28-144118-prod`): khách không thấy mã, quản trị viên thấy
+<a id="xong-n17"></a>
+- N17 bảo vệ quản trị viên (2026-12-28, Backend `95d60d7`, Frontend `9c61ef0`): API `PATCH`/`DELETE /api/v1/users/{id}` trả 422 khi hạ vai trò, khóa hoặc xóa quản trị viên khác (sửa tên, mở khóa tạm, nâng quyền vẫn được); lệnh `php artisan khdb:set-role {email} {role} [--force]` hỏi xác nhận khi hạ, giữ ít nhất một quản trị viên đang hoạt động, thu hồi token và phiên, ghi nhật ký `user.role_cli`; trang Tài khoản khóa ô Vai trò, tắt Khóa/Xóa với quản trị viên khác kèm ghi chú, nâng lên quản trị viên cần bấm "Xác nhận nâng quyền"; dữ liệu mẫu áp cùng luật. Kiểm: `AdminProtectionTest` 7 test, Backend 204/204; Vitest 112/112 (4 test mới, đã thử tắt luật: 4 ca đỏ); E2E admin-flows, auth-rbac, admin-reports 23/23 (chromium); Playwright trên Dev 1440 và 390 px: nút của quản trị viên khác tắt, hộp xác nhận nâng quyền hiện đúng, 0 lỗi Console. Đã đồng bộ Prod 8090 (2026-12-28 15:34, `make prod-up`, giữ dữ liệu Prod; sao lưu `backups/2026-12-28-153255-prod`): md5 Backend khớp ở app, worker, worker-batch, scheduler; lệnh `khdb:set-role` có; trang Tài khoản tắt Khóa/Xóa của chính mình, hộp nâng quyền hiện ở 1440 và 390 px (bấm Hủy, không đổi vai trò), 0 lỗi Console
 <a id="xong-n15"></a>
 - N15 chú giải cụm gọn, bản đồ gọn trên điện thoại (2026-12-28, Frontend `69448f6`): nút "Chú giải · N cụm + nhiễu", tự thu gọn khi trên 8 cụm hoặc trên điện thoại; mỗi cụm kèm số ô; rê chuột hoặc Tab làm nổi tạm, bấm để giữ (cụm khác phủ tối, chỉ còn viền cụm đang nổi), nút × để bỏ; trên điện thoại chọn xong tự thu chú giải. Điện thoại: tiêu đề nhỏ sát trên, mùa gió một hàng cuộn ngang, nút Sáng/Tối và ghi nguồn bản đồ nhỏ lại; khung tiêu đề đục hơn, làm mờ nền. Kiểm: tsc, Vitest 96/96, E2E 70/70 (Chromium, WebKit, mobile-safari, mobile-chrome), chụp 1440, 390, 360 px, 0 lỗi trang. Sửa thêm trên máy tính (Frontend `7066c5d`): nút Tự động/Sáng/Tối thành 3 nút biểu tượng ở góc dưới phải ngay trên nút phóng to (góc dưới trái cũ đè chữ Vũng Tàu); bảng chi tiết giới hạn chiều cao, không che nút phóng to; màn cảm ứng các nút này 40 px. Đo vị trí ở 1440, 1280, 820, 390 px không chồng nhau; E2E 70/70. Khung chú giải rộng theo số mục (Frontend `ae48d27`, thấy trên Prod chỉ 1-2 cụm). Đã đồng bộ Prod 8090 (2026-12-28, chỉ mã, giữ dữ liệu; sao lưu `backups/2026-12-28-141648-prod`)
 <a id="xong-n14"></a>
